@@ -1,0 +1,12 @@
+{
+  "name": "Spirometry Simulator",
+  "short_name": "Spiro",
+  "description": "Offline educational spirometry trainer. Not for clinical use.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#001834",
+  "theme_color": "#001834",
+  "lang": "en",
+  "dir": "ltr"
+}

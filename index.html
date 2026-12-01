@@ -1,0 +1,2673 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#001834">
+<meta name="description" content="Offline educational spirometry simulator for family medicine residents. Not for clinical use.">
+<title>Spirometry Simulator · educational</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23001834' width='64' height='64' rx='14'/%3E%3Cpath d='M8 40c8-18 12-22 16-8 4 14 8 10 12-6 4 16 8 14 12-2' fill='none' stroke='%238CDCC8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --navy: #001834;
+  --navy2: #04254a;
+  --panel: #062a50;
+  --line: #174a73;
+  --teal: #8CDCC8;
+  --teal2: #5cc3aa;
+  --coral: #FF8E7E;
+  --amber: #F4C977;
+  --ink: #E8F4F1;
+  --mute: #c5dde8;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+html.large { font-size: 21px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 400 1rem/1.45 "DejaVu Sans", "Noto Naskh Arabic", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif;
+  background: radial-gradient(ellipse at 50% -10%, #06305a 0, #001834 52%, #000d1f 100%) fixed;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { font-weight: 700; line-height: 1.25; margin: 0.2rem 0 0.55rem; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.12rem; color: var(--teal); }
+p { margin: 0.35rem 0 0.7rem; }
+
+.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem;
+  padding: 0.55rem 0.75rem;
+  background: linear-gradient(90deg, #00112a, #03284d);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.brand b { display: block; font-size: 1.05rem; line-height: 1.15; }
+.brand small { display: block; color: var(--mute); font-size: 1rem; }
+.logo {
+  width: 36px; height: 36px; flex: none; border: 2px solid var(--teal); border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 70%, transparent 0 8px, var(--teal) 9px 11px, transparent 12px),
+    linear-gradient(var(--navy), var(--navy));
+  position: relative;
+}
+.logo::after {
+  content: "";
+  position: absolute; left: 7px; right: 7px; top: 16px; height: 10px;
+  border: 2px solid var(--teal); border-bottom: 0; border-radius: 10px 10px 0 0;
+}
+.tabs { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; flex: 1 1 100%; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab, .tbtn, .ab, .opt, .chip, .cardbtn {
+  min-height: 48px;
+}
+.tab {
+  border: 1px solid transparent; background: none; color: var(--mute);
+  border-radius: 999px; padding: 0.45rem 0.85rem; white-space: nowrap;
+}
+.tab.on { background: var(--teal); color: var(--navy); font-weight: 700; }
+.tools { display: flex; gap: 0.35rem; margin-inline-start: auto; }
+.tbtn {
+  background: var(--navy2); border: 1px solid var(--line); border-radius: 10px; padding: 0.4rem 0.75rem;
+}
+.tbtn.on { background: var(--amber); color: var(--navy); border-color: var(--amber); font-weight: 700; }
+
+main { padding: 0.75rem; max-width: 1100px; margin: 0 auto; }
+.hero {
+  background: var(--navy2); border: 1px solid var(--line); border-radius: 18px;
+  padding: 1rem 1rem 0.9rem; margin-bottom: 0.8rem;
+}
+.badge {
+  display: inline-block; background: var(--amber); color: #2b1d00;
+  font-weight: 800; letter-spacing: 0.04em; padding: 0.2rem 0.55rem; border-radius: 6px;
+  text-transform: uppercase; font-size: 0.85rem;
+}
+.lead { font-size: 1.05rem; }
+.cards { display: grid; gap: 0.6rem; }
+.cardbtn {
+  text-align: start; width: 100%;
+  background: var(--navy2); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 0.85rem 0.95rem;
+}
+.cardbtn:active, .ab:active, .opt:active, .chip:active { transform: scale(0.99); }
+.cardbtn b { display: block; color: var(--teal); margin-bottom: 0.15rem; }
+.cardbtn span { color: var(--mute); }
+.progress {
+  margin-top: 0.8rem; padding: 0.75rem 0.9rem; border-radius: var(--r);
+  border: 1px solid var(--line); background: rgba(140, 220, 200, 0.06);
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.35rem 0 0.7rem; }
+.chip, .ab, .opt {
+  border-radius: 12px; border: 1px solid var(--line); background: #0a3560; padding: 0.55rem 0.85rem;
+}
+.chip.on, .seg button.on { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 700; }
+.ab { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 800; }
+.ab.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 650; }
+.ab.warn { background: transparent; color: var(--amber); border-color: var(--amber); }
+.hold {
+  width: 100%; min-height: 84px; font-size: 1.25rem; border-radius: 18px;
+  touch-action: none; user-select: none;
+}
+.hold.hot { background: var(--amber); border-color: var(--amber); }
+
+.panel {
+  background: var(--navy2); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 0.9rem 0.95rem; margin: 0.6rem 0;
+}
+.screenwrap { position: relative; background: #000; border: 3px solid #0d3f68; border-radius: var(--r); overflow: hidden; }
+.screenwrap canvas { width: 100%; height: 220px; display: block; background: #000; }
+.simtag {
+  position: absolute; inset-inline-start: 8px; bottom: 8px;
+  background: rgba(244, 201, 119, 0.95); color: #2b1d00; font-weight: 800;
+  font-size: 0.72rem; letter-spacing: 0.04em; padding: 0.12rem 0.4rem; border-radius: 4px;
+}
+.plots { display: grid; gap: 0.55rem; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+.metric { background: #031c38; border: 1px solid var(--line); border-radius: 12px; padding: 0.55rem 0.65rem; }
+.metric b { display: block; color: var(--mute); font-weight: 700; }
+.metric strong { color: var(--teal); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.metric em { font-style: normal; color: var(--mute); }
+
+.opt { display: block; width: 100%; text-align: start; margin: 0.35rem 0; }
+.opt.right { border-color: var(--teal); background: rgba(140, 220, 200, 0.18); }
+.opt.wrong { border-color: var(--coral); background: rgba(255, 142, 126, 0.14); }
+.fb {
+  margin: 0.6rem 0; padding: 0.7rem 0.8rem; border-radius: 12px;
+  border-inline-start: 4px solid var(--teal); background: rgba(140, 220, 200, 0.08);
+}
+.fb.bad { border-inline-start-color: var(--coral); background: rgba(255, 142, 126, 0.08); }
+.banner {
+  border-radius: 12px; padding: 0.7rem 0.8rem; margin: 0.4rem 0 0.7rem;
+  border: 1px solid var(--amber); background: rgba(244, 201, 119, 0.1);
+}
+.banner.bad { border-color: var(--coral); background: rgba(255, 142, 126, 0.1); }
+.banner.ok { border-color: var(--teal); background: rgba(140, 220, 200, 0.1); }
+ul.clean { margin: 0.2rem 0 0.6rem; padding-inline-start: 1.15rem; }
+ul.clean li { margin: 0.28rem 0; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.steps .n {
+  flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--teal); color: var(--teal); font-weight: 800;
+}
+.kvs { width: 100%; border-collapse: collapse; }
+.kvs th, .kvs td { text-align: start; padding: 0.4rem 0.35rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.kvs th { color: var(--mute); font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 0.2rem; margin: 0.35rem 0; flex: 1 1 8rem; }
+.field input, .field select {
+  min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #03182f; padding: 0.35rem 0.6rem;
+}
+.ruler { position: relative; height: 28px; border-radius: 999px; background: #03182f; border: 1px solid var(--line); margin: 1.4rem 0 0.4rem; }
+.ruler .mark {
+  position: absolute; top: -1.35rem; transform: translateX(-50%);
+  font-weight: 800; font-size: 0.95rem; white-space: nowrap;
+}
+html[dir="rtl"] .ruler .mark { transform: translateX(50%); }
+.ruler .tick { position: absolute; top: 0; bottom: 0; width: 3px; }
+.candles { display: flex; justify-content: space-between; gap: 0.25rem; margin: 0.4rem 0 0.7rem; }
+.candle { flex: 1; text-align: center; }
+.candle i {
+  display: block; width: 14px; height: 22px; margin: 0 auto 4px; border-radius: 3px;
+  background: linear-gradient(#fff6df, #e7d3a1); position: relative;
+}
+.candle i::before {
+  content: ""; position: absolute; left: 3px; top: -12px; width: 8px; height: 12px;
+  background: radial-gradient(circle at 50% 80%, #fff 0 2px, #F4C977 3px, #ff8a3d 8px);
+  border-radius: 50% 50% 50% 50%;
+}
+.candle.out i::before { opacity: 0; }
+.candle.out i { background: #6d6454; }
+.hud { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--teal); }
+.script { font-size: 1.25rem; padding: 0.8rem; border-inline-start: 4px solid var(--amber); background: rgba(244,201,119,0.08); border-radius: 12px; }
+.foot {
+  padding: 0.7rem 0.9rem 1.2rem; color: var(--mute); border-top: 1px solid var(--line); background: #00112a;
+}
+.foot b { color: var(--amber); }
+.tag {
+  display: inline-block; border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.05rem 0.5rem; margin-inline-end: 0.25rem; color: var(--amber);
+}
+.src td:first-child { font-weight: 700; }
+
+@media (min-width: 800px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  .plots { grid-template-columns: 1fr 1fr; }
+  .metrics { grid-template-columns: repeat(4, 1fr); }
+  .screenwrap canvas { height: 300px; }
+  .tabs { flex: 1 1 auto; }
+  main { padding: 1rem 1.2rem 2rem; }
+}
+@media (max-width: 420px) {
+  .brand small { display: none; }
+}
+
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="main"></main>
+<footer id="foot" class="foot"></footer>
+<script>
+/**
+ * Educational spirometry physiology.
+ *
+ * Predicted values are an ORIGINAL adult approximation (constant coefficient
+ * of variation, L = 1). They are not the GLI-2012 or GLI Global equations.
+ * Official GLI lookup tables are published by ERS under CC-BY-NC, which does
+ * not allow commercial use, so those coefficients are not embedded.
+ *
+ * Curves are synthetic. Not for clinical use.
+ */
+(function (root) {
+  "use strict";
+
+  var S_VOL = 0.12;
+  var S_RATIO = 0.065;
+  var Z_LLN = -1.645;
+
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  function pack(M, S) {
+    return { M: M, S: S, L: 1, lln: M * (1 - 1.645 * S), uln: M * (1 + 1.645 * S) };
+  }
+
+  /**
+   * Adult educational reference, ages 18–90, height in cm.
+   * Volumes scale with sex and height^2 and decline with age.
+   * The ratio LLN falls with age, so it can sit above or below 0.70.
+   */
+  function predict(demo) {
+    var ageIn = +demo.age;
+    var height = +demo.height;
+    var sex = demo.sex === "F" ? "F" : "M";
+    var age = clamp(isFinite(ageIn) ? ageIn : 40, 18, 90);
+    var H = clamp(isFinite(height) ? height : 170, 140, 210);
+    var sexK = sex === "F" ? 0.88 : 1;
+    var hs = Math.pow(H / 175, 2);
+    var a = age - 20;
+    var fev1 = sexK * hs * (4.40 - 0.025 * a - 0.00004 * a * a);
+    var fvc = sexK * hs * (5.20 - 0.016 * a - 0.00002 * a * a);
+    if (fev1 > fvc * 0.92) fev1 = fvc * 0.92;
+    if (fev1 < 0.4) fev1 = 0.4;
+    if (fvc < 0.5) fvc = 0.5;
+    return {
+      fev1: pack(fev1, S_VOL),
+      fvc: pack(fvc, S_VOL),
+      ratio: pack(fev1 / fvc, S_RATIO),
+      ageUsed: age,
+      heightUsed: H,
+      sex: sex,
+      outOfRange: ageIn < 18 || ageIn > 90 || height < 140 || height > 210,
+      label: "Educational adult approximation — not GLI. For teaching only."
+    };
+  }
+
+  function zOf(measured, ref) {
+    if (!ref || !isFinite(measured) || ref.M <= 0) return NaN;
+    return (measured / ref.M - 1) / ref.S;
+  }
+
+  function pctOf(measured, ref) {
+    if (!ref || !isFinite(measured) || ref.M <= 0) return NaN;
+    return 100 * measured / ref.M;
+  }
+
+  function expFlow(v, fvc, peakVol, spec) {
+    if (!(v > 0) || v >= fvc) return 0;
+    var pef = spec.pef;
+    var rise = spec.rise == null ? 0.6 : spec.rise;
+    var shape = spec.shape == null ? 1 : spec.shape;
+    var flow;
+    if (v < peakVol) {
+      var u = v / Math.max(peakVol, 1e-6);
+      flow = pef * Math.sin((Math.PI / 2) * Math.pow(Math.max(u, 0), rise));
+    } else {
+      var w = (fvc - v) / Math.max(fvc - peakVol, 1e-6);
+      flow = pef * Math.pow(Math.max(w, 0), shape);
+    }
+    if (spec.expCap) flow = Math.min(flow, spec.expCap);
+    return Math.max(0, flow);
+  }
+
+  function simulate(spec) {
+    var fvc = Math.max(0.3, +spec.fvc || 0.3);
+    var peakVol = clamp((spec.peakFrac == null ? 0.13 : spec.peakFrac) * fvc, fvc * 0.04, fvc * 0.9);
+    var dV = Math.max(0.0025, fvc / 700);
+    var pts = [];
+    var vol = 0, t = 0, leak = 0;
+    var fetMax = spec.fetMax == null ? 20 : spec.fetMax;
+    var guard = 0;
+    var reason = "time";
+    while (vol < fvc - 1e-8 && t < fetMax && guard < 8000) {
+      guard++;
+      if (spec.stopAt != null && t >= spec.stopAt) { reason = "stop"; break; }
+      var vMid = Math.min(fvc - 1e-6, vol + dV * 0.5);
+      var flow = expFlow(vMid, fvc, peakVol, spec);
+      if (spec.glottisFrac != null && vMid >= spec.glottisFrac * fvc) {
+        pts.push({ t: t, vol: vol, shown: Math.max(0, vol - leak), f: 0 });
+        reason = "glottis";
+        break;
+      }
+      if (spec.cough) {
+        var dtC = t - spec.cough.t;
+        var wC = spec.cough.w || 0.07;
+        if (Math.abs(dtC) <= wC) flow *= 0.1;
+      }
+      var nearEnd = vol >= fvc - dV * 2 || (flow < 0.04 && vol > fvc * 0.97);
+      if (nearEnd) {
+        pts.push({ t: t, vol: vol, shown: Math.max(0, vol - leak), f: Math.max(flow, 0) });
+        reason = "end";
+        break;
+      }
+      var dt = dV / Math.max(flow, 0.03);
+      if (spec.leak && vol > fvc * 0.7) leak += spec.leak * dt;
+      pts.push({ t: t, vol: vol, shown: Math.max(0, vol - leak), f: flow });
+      vol += dV;
+      t += dt;
+    }
+    if (!pts.length) pts.push({ t: 0, vol: 0, shown: 0, f: 0 });
+    var natural = (reason === "end" || reason === "time") && vol >= fvc * 0.9;
+    if (natural && !spec.leak && reason !== "glottis" && reason !== "stop") {
+      var tail = pts[pts.length - 1];
+      appendPlateau(pts, tail.vol, tail.t, leak);
+    }
+    var vend = pts[pts.length - 1].shown;
+    var pif = spec.pif != null ? spec.pif : (spec.pef || 1) * 0.7;
+    var insp = [];
+    var steps = 90;
+    for (var i = 0; i <= steps; i++) {
+      var v = vend * (1 - i / steps);
+      var f = -pif * Math.sin(Math.PI * (i / steps));
+      if (spec.inspCap) f = Math.max(f, -Math.abs(spec.inspCap));
+      insp.push({ v: v, f: f });
+    }
+    return { exp: pts, insp: insp, spec: spec };
+  }
+
+  function appendPlateau(pts, vol, t, leak) {
+    var extra = 0.012;
+    var dur = 1.3;
+    var steps = 8;
+    for (var i = 1; i <= steps; i++) {
+      var tt = t + (dur * i) / steps;
+      var vv = vol + (extra * i) / steps;
+      pts.push({ t: tt, vol: vv, shown: Math.max(0, vv - leak), f: extra / dur });
+    }
+  }
+
+  function lerp(pts, t, key) {
+    if (t <= pts[0].t) return pts[0][key];
+    var last = pts[pts.length - 1];
+    if (t >= last.t) return last[key];
+    var lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) {
+      var mid = (lo + hi) >> 1;
+      if (pts[mid].t < t) lo = mid; else hi = mid;
+    }
+    var a = pts[lo], b = pts[hi];
+    var u = (t - a.t) / Math.max(b.t - a.t, 1e-9);
+    return a[key] + (b[key] - a[key]) * u;
+  }
+
+  function timeAtVol(pts, vol) {
+    if (vol <= pts[0].vol) return pts[0].t;
+    var last = pts[pts.length - 1];
+    if (vol >= last.vol) return last.t;
+    for (var i = 1; i < pts.length; i++) {
+      if (pts[i].vol >= vol) {
+        var a = pts[i - 1], b = pts[i];
+        var u = (vol - a.vol) / Math.max(b.vol - a.vol, 1e-9);
+        return a.t + (b.t - a.t) * u;
+      }
+    }
+    return last.t;
+  }
+
+  function measure(tr) {
+    var pts = tr.exp;
+    var empty = { fvc: 0, fev1: 0, pef: 0, fet: 0, bev: 0, plateau: false, fef2575: 0, pif: 0, t0: 0, ratio: 0, leakDetected: false, rounded: false, peakT: 0, peakFrac: 0 };
+    if (!pts || !pts.length) return empty;
+    var ip = 0;
+    for (var i = 1; i < pts.length; i++) if (pts[i].f > pts[ip].f) ip = i;
+    var pk = pts[ip];
+    var t0 = pk.f > 0.05 ? pk.t - pk.vol / pk.f : 0;
+    if (t0 < 0) t0 = 0;
+    var bev = Math.max(0, lerp(pts, t0, "vol"));
+    var fev1 = lerp(pts, t0 + 1, "vol") - bev;
+    var last = pts[pts.length - 1];
+    var maxShown = 0;
+    for (var j = 0; j < pts.length; j++) if (pts[j].shown > maxShown) maxShown = pts[j].shown;
+    var leakDetected = (last.vol - maxShown) > 0.1 || pts.some(function (p) { return p.vol - p.shown > 0.12; });
+    var fvc = leakDetected ? maxShown : last.vol;
+    if (fev1 > fvc) fev1 = fvc;
+    if (fev1 < 0) fev1 = 0;
+    var fet = last.t;
+    var vBefore = lerp(pts, Math.max(0, fet - 1), "vol");
+    var forcedStop = tr.spec && tr.spec.stopAt != null && fet <= tr.spec.stopAt + 0.08;
+    var endDelta = last.vol - vBefore;
+    var plateau = !forcedStop && !tr.spec.leak && fet >= 1 && (endDelta <= 0.025 || fet >= 15);
+    var exhaled = Math.max(last.vol, 1e-6);
+    var t25 = timeAtVol(pts, 0.25 * exhaled);
+    var t75 = timeAtVol(pts, 0.75 * exhaled);
+    var fef = t75 > t25 + 1e-4 ? (0.5 * exhaled) / (t75 - t25) : 0;
+    var pif = 0;
+    if (tr.insp) for (var k = 0; k < tr.insp.length; k++) pif = Math.max(pif, -tr.insp[k].f);
+    var peakFrac = pk.vol / exhaled;
+    var rounded = pk.t > 0.2 || peakFrac > 0.3;
+    return {
+      fvc: fvc, fev1: fev1, pef: pk.f, fet: fet, bev: bev, plateau: plateau,
+      fef2575: fef, pif: pif, t0: t0, ratio: fvc > 0 ? fev1 / fvc : 0,
+      leakDetected: leakDetected, rounded: rounded, peakT: pk.t, peakFrac: peakFrac,
+      bevLimit: Math.max(0.1, 0.05 * fvc)
+    };
+  }
+
+  function matchFev1(partial, targetFev1) {
+    var spec = {};
+    for (var k in partial) spec[k] = partial[k];
+    var lo = 0.3, hi = 16;
+    var best = lo;
+    for (var i = 0; i < 22; i++) {
+      var mid = (lo + hi) / 2;
+      spec.pef = mid;
+      var m = measure(simulate(spec));
+      if (m.fev1 < targetFev1) lo = mid; else hi = mid;
+      best = mid;
+    }
+    spec.pef = best;
+    if (spec.pif == null) spec.pif = spec.pef * (spec.pifFactor == null ? 0.72 : spec.pifFactor);
+    return spec;
+  }
+
+  function assess(tr) {
+    var m = measure(tr);
+    var spec = tr.spec || {};
+    var flags = [];
+    if (m.bev > m.bevLimit + 0.008) flags.push("hesitant");
+    if (spec.cough && spec.cough.t < 1.05) flags.push("cough");
+    var glotticEarly = false;
+    if (spec.glottisFrac != null) {
+      flags.push("glottis");
+      var gVol = Math.min(spec.glottisFrac * spec.fvc, tr.exp[tr.exp.length - 1].vol);
+      glotticEarly = timeAtVol(tr.exp, gVol) < 1;
+    }
+    if (spec.leak || m.leakDetected) flags.push("leak");
+    if (!m.plateau) flags.push("early");
+    if (spec.submax) flags.push("submax");
+    var fev1Ok = flags.indexOf("hesitant") < 0 && flags.indexOf("cough") < 0 && flags.indexOf("leak") < 0 && !glotticEarly;
+    var fvcOk = fev1Ok && flags.indexOf("early") < 0 && flags.indexOf("glottis") < 0 && flags.indexOf("leak") < 0;
+    return { metrics: m, flags: flags, fev1Acceptable: fev1Ok, fvcAcceptable: fvcOk, glotticEarly: glotticEarly };
+  }
+
+  /**
+   * ATS/ERS 2019 session grade for ONE parameter (FEV1 or FVC).
+   * diffL is the difference between the two largest acceptable values.
+   * If fewer than 2 acceptable values, diffL is ignored.
+   */
+  function grade(acceptableN, diffL, usableN) {
+    var n = acceptableN | 0;
+    var u = usableN == null ? n : (usableN | 0);
+    if (n >= 2) {
+      if (n >= 3 && diffL <= 0.150) return "A";
+      if (n >= 2 && diffL <= 0.150) return "B";
+      if (diffL <= 0.200) return "C";
+      if (diffL <= 0.250) return "D";
+      return "E";
+    }
+    if (n === 1) return "E";
+    if (u >= 1) return "U";
+    return "F";
+  }
+
+  function severityZ(z) {
+    if (!isFinite(z)) return "unknown";
+    if (z >= Z_LLN) return "preserved";
+    if (z >= -2.5) return "mild";
+    if (z >= -4) return "moderate";
+    return "severe";
+  }
+
+  function goldGrade(pctFev1) {
+    if (pctFev1 >= 80) return 1;
+    if (pctFev1 >= 50) return 2;
+    if (pctFev1 >= 30) return 3;
+    return 4;
+  }
+
+  function bdResponse(pre, post, pred) {
+    var dFev = post.fev1 - pre.fev1;
+    var dFvc = post.fvc - pre.fvc;
+    var pctPredFev = 100 * dFev / pred.fev1.M;
+    var pctPredFvc = 100 * dFvc / pred.fvc.M;
+    var pctBaseFev = pre.fev1 > 0 ? 100 * dFev / pre.fev1 : 0;
+    var pctBaseFvc = pre.fvc > 0 ? 100 * dFvc / pre.fvc : 0;
+    return {
+      dFev: dFev, dFvc: dFvc,
+      pctPredFev: pctPredFev, pctPredFvc: pctPredFvc,
+      pctBaseFev: pctBaseFev, pctBaseFvc: pctBaseFvc,
+      atser2022: pctPredFev > 10 || pctPredFvc > 10,
+      old2005: (pctBaseFev >= 12 && dFev >= 0.200) || (pctBaseFvc >= 12 && dFvc >= 0.200)
+    };
+  }
+
+  function interpret(demo, pre, post) {
+    var pred = predict(demo);
+    var zFev = zOf(pre.fev1, pred.fev1);
+    var zFvc = zOf(pre.fvc, pred.fvc);
+    var zRatio = zOf(pre.ratio, pred.ratio);
+    var obsLLN = zRatio < Z_LLN;
+    var obsGold = pre.ratio < 0.70;
+    var fvcLow = zFvc < Z_LLN;
+    var fevLow = zFev < Z_LLN;
+    var pattern = "normal";
+    if (obsLLN && fvcLow) pattern = "mixed";
+    else if (obsLLN) pattern = "obstruction";
+    else if (fvcLow && fevLow) pattern = "possible-restriction";
+    else if (fvcLow) pattern = "possible-restriction";
+    else if (fevLow) pattern = "prism";
+    var pctFev = pctOf(pre.fev1, pred.fev1);
+    return {
+      pred: pred,
+      zFev: zFev, zFvc: zFvc, zRatio: zRatio,
+      obsLLN: obsLLN, obsGold: obsGold, fvcLow: fvcLow, fevLow: fevLow,
+      pattern: pattern,
+      severity: severityZ(zFev),
+      gold: obsGold ? goldGrade(pctFev) : null,
+      pctFev: pctFev,
+      pctFvc: pctOf(pre.fvc, pred.fvc),
+      pctRatio: pctOf(pre.ratio, pred.ratio),
+      bd: post ? bdResponse(pre, post, pred) : null
+    };
+  }
+
+  function truncate(tr, tMax) {
+    var exp = [];
+    for (var i = 0; i < tr.exp.length; i++) {
+      if (tr.exp[i].t <= tMax + 1e-6) exp.push(tr.exp[i]);
+    }
+    if (!exp.length) exp.push(tr.exp[0]);
+    var last = tr.exp[tr.exp.length - 1];
+    var cut = tMax < last.t - 0.02;
+    var spec = {};
+    for (var k in tr.spec) spec[k] = tr.spec[k];
+    if (cut) spec.stopAt = tMax;
+    var vend = exp[exp.length - 1].shown;
+    var insp = cut ? [] : tr.insp;
+    return { exp: exp, insp: insp, spec: spec, partial: cut, fullTime: last.t };
+  }
+
+  var api = {
+    predict: predict, zOf: zOf, pctOf: pctOf, simulate: simulate, measure: measure,
+    matchFev1: matchFev1, assess: assess, grade: grade, severityZ: severityZ,
+    goldGrade: goldGrade, bdResponse: bdResponse, interpret: interpret,
+    truncate: truncate, Z_LLN: Z_LLN
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.SpiroPhysio = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/**
+ * Fictional teaching cases. Numbers are realized by src/physio.js
+ * so the table always matches the drawn curve.
+ */
+(function (root) {
+  "use strict";
+  var CASES = [
+    {
+      id: "normal",
+      tags: ["normal"],
+      person: { name: "Sara", age: 26, sex: "F", height: 163, eth: "Other / mixed" },
+      title: { en: "Normal spirometry", ar: "قياس تنفس طبيعي" },
+      story: {
+        en: "Sara, 26, is a lifelong non-smoker with a well visit and no cough, wheeze or dyspnoea. The blow is her best of three acceptable efforts.",
+        ar: "سارة، ٢٦ سنة، لا تدخن، جاءت لفحص دوري بلا سعال أو أزيز أو ضيق نفس. هذه أفضل محاولة مقبولة من ثلاث."
+      },
+      pre: { fvcFrac: 1, fev1Frac: 0.98, shape: 0.82, peakFrac: 0.12, rise: 0.5 },
+      expect: { pattern: "normal", obsLLN: false, obsGold: false },
+      questions: [
+        {
+          q: { en: "How do you read this spirometry?", ar: "كيف تقرأ هذا القياس؟" },
+          options: [
+            { en: "Normal — FEV1/FVC and FVC are above the LLN", ar: "طبيعي — FEV1/FVC و FVC فوق الحد الأدنى للطبيعي" },
+            { en: "Obstruction, because we should use 0.70 in every adult", ar: "انسداد، لأن نسبة ٠٫٧٠ تُستخدم لكل بالغ" },
+            { en: "Restriction, because the loop is not a perfect rectangle", ar: "تقييد، لأن الحلقة ليست مستطيلاً كاملاً" },
+            { en: "PRISm", ar: "PRISm" }
+          ],
+          correct: 0,
+          why: { en: "Both the ratio and the FVC are above the educational LLN (z above −1.645). A normal test does not rule out asthma on another day, or disease that needs DLCO.", ar: "النسبة و FVC فوق الحد الأدنى التعليمي (z أعلى من −١٫٦٤٥). الطبيعي لا ينفي الربو في يوم آخر، ولا مرضاً يحتاج DLCO." }
+        },
+        {
+          q: { en: "She asks if a normal test means her lungs are completely healthy. What do you say?", ar: "تسأل إن كان الطبيعي يعني أن الرئة سليمة تماماً. ماذا تقول؟" },
+          options: [
+            { en: "Spirometry can be normal in asthma between symptoms, and it does not measure gas transfer", ar: "قد يكون القياس طبيعياً في الربو بين النوبات، وهو لا يقيس نقل الغازات" },
+            { en: "Yes. Normal spirometry excludes asthma and interstitial lung disease", ar: "نعم. الطبيعي ينفي الربو ومرض الرئة الخلالي" },
+            { en: "Only a CT can ever be trusted", ar: "التصوير المقطعي وحده يُعتمد" },
+            { en: "Repeat the test every week for life", ar: "أعد الاختبار كل أسبوع مدى الحياة" }
+          ],
+          correct: 0,
+          why: { en: "Normal spirometry is reassuring but not a lifetime guarantee. Variable asthma and some interstitial or vascular disease need the history, and sometimes DLCO or a challenge test.", ar: "الطبيعي مطمئن لكنه ليس ضماناً دائماً. الربو المتغير وبعض أمراض النسيج أو الأوعية تحتاج القصة، وأحياناً DLCO أو اختبار تحدٍ." }
+        }
+      ]
+    },
+    {
+      id: "asthma-bd",
+      tags: ["asthma", "bd"],
+      person: { name: "Omar", age: 22, sex: "M", height: 176, eth: "Other / mixed" },
+      title: { en: "Asthma with a clear bronchodilator response", ar: "ربو مع استجابة واضحة للموسّع" },
+      story: {
+        en: "Omar, 22, never smoked. He has night cough, wheeze with running, and childhood eczema. You give salbutamol 400 mcg by spacer and repeat spirometry at 15 minutes.",
+        ar: "عمر، ٢٢ سنة، لا يدخن. سعال ليلي وأزيز مع الجري وإكزيما في الطفولة. أعطيته سالبوتامول ٤٠٠ مكغ عبر الحاجز وأعدت القياس بعد ١٥ دقيقة."
+      },
+      pre: { fvcFrac: 0.92, fev1Frac: 0.62, shape: 2.3, peakFrac: 0.1, rise: 0.55 },
+      post: { fvcFrac: 1, fev1Frac: 0.86, shape: 1.05, peakFrac: 0.12, rise: 0.5 },
+      expect: { pattern: "obstruction", atser2022: true, old2005: true, obsGold: true },
+      questions: [
+        {
+          q: { en: "Which bronchodilator statement is true?", ar: "أي عبارة عن الموسّع صحيحة؟" },
+          options: [
+            { en: "Significant by ATS/ERS 2022 and by the older 12% and 200 mL rule", ar: "مهمة حسب ATS/ERS ٢٠٢٢ وحسب قاعدة ١٢٪ و ٢٠٠ مل الأقدم" },
+            { en: "Significant only by the 2022 rule", ar: "مهمة حسب قاعدة ٢٠٢٢ فقط" },
+            { en: "Significant only by the old rule", ar: "مهمة حسب القاعدة القديمة فقط" },
+            { en: "No significant response", ar: "لا توجد استجابة مهمة" }
+          ],
+          correct: 0,
+          why: { en: "The rise in FEV1 is well above 10% of predicted and also above 12% and 200 mL from baseline. In a young non-smoker with variable symptoms, this supports asthma. GINA: reversibility helps, but asthma is still a clinical diagnosis.", ar: "ارتفاع FEV1 يتجاوز ١٠٪ من المتوقع وكذلك ١٢٪ و ٢٠٠ مل من خط الأساس. عند شاب لا يدخن مع أعراض متغيرة، هذا يدعم الربو. جينا: الانعكاسية تساعد، لكن الربو يبقى تشخيصاً سريرياً." }
+        },
+        {
+          q: { en: "After the inhaler the ratio is still under the LLN but above 0.70. What does that mean?", ar: "بعد البخاخ تبقى النسبة تحت الحد الأدنى وأعلى من ٠٫٧٠. ماذا يعني ذلك؟" },
+          options: [
+            { en: "LLN still calls obstruction; GOLD 0.70 would miss it. Residual obstruction can be asthma", ar: "الحد الأدنى ما زال يشخص انسداداً؛ و٠٫٧٠ في GOLD تفوته. الانسداد المتبقي قد يكون ربوًا" },
+            { en: "He now has COPD", ar: "أصبح لديه داء انسداد رئوي مزمن" },
+            { en: "The test must be discarded because the ratio rose", ar: "يُهمل الاختبار لأن النسبة ارتفعت" },
+            { en: "He needs long-term oxygen today", ar: "يحتاج أكسجيناً مزمناً اليوم" }
+          ],
+          correct: 0,
+          why: { en: "In young adults the LLN of FEV1/FVC sits above 0.70, so the fixed ratio under-calls obstruction. A large bronchodilator response is not how COPD is diagnosed.", ar: "عند الشباب يكون الحد الأدنى لـ FEV1/FVC أعلى من ٠٫٧٠، فالنسبة الثابتة تقلل تشخيص الانسداد. الاستجابة الكبيرة للموسّع ليست طريقة تشخيص الداء الانسدادي المزمن." }
+        }
+      ]
+    },
+    {
+      id: "bd-2022-only",
+      tags: ["asthma", "bd"],
+      person: { name: "Huda", age: 84, sex: "F", height: 146, eth: "Other / mixed" },
+      title: { en: "Small lungs: 2022 response, old 200 mL rule negative", ar: "رئة صغيرة: استجابة ٢٠٢٢، وقاعدة ٢٠٠ مل سلبية" },
+      story: {
+        en: "Huda, 84, is a small never-smoker with wheeze and no occupational dust. The effort is acceptable (there is a plateau). You still give salbutamol 400 mcg and repeat at 12 minutes. Her absolute volumes are small, so a modest millilitre change is a large share of predicted.",
+        ar: "هدى، ٨٤ سنة، نحيلة ولم تدخن، لديها أزيز بلا غبار مهني. الجهد مقبول (توجد هضبة). أعطيتها سالبوتامول ٤٠٠ مكغ وأعدت القياس بعد ١٢ دقيقة. أحجامها صغيرة، فتغير متواضع بالملليلتر يمثل حصة كبيرة من المتوقع."
+      },
+      pre: { fvcFrac: 1.02, fev1Frac: 0.62, shape: 2.3, peakFrac: 0.1, rise: 0.5 },
+      post: { fvcFrac: 1.04, fev1Frac: 0.73, shape: 1.9, peakFrac: 0.1, rise: 0.5 },
+      expect: { pattern: "obstruction", atser2022: true, old2005: false },
+      questions: [
+        {
+          q: { en: "Does this bronchodilator response count?", ar: "هل تُحسب استجابة الموسّع؟" },
+          options: [
+            { en: "Yes by ATS/ERS 2022 (>10% of predicted). No by the old ≥12% and ≥200 mL rule", ar: "نعم حسب ATS/ERS ٢٠٢٢ (أكثر من ١٠٪ من المتوقع). لا حسب قاعدة ≥١٢٪ و ≥٢٠٠ مل" },
+            { en: "Yes by both rules", ar: "نعم حسب القاعدتين" },
+            { en: "No by both rules", ar: "لا حسب القاعدتين" },
+            { en: "Only if the peak flow doubles", ar: "فقط إذا تضاعف ذروة الجريان" }
+          ],
+          correct: 0,
+          why: { en: "200 mL is a large fraction of a small woman's FEV1, so the old rule misses a real change. The 2022 standard asks whether the change exceeds 10% of her predicted value. Do not withhold treatment only because the gain was under 200 mL.", ar: "٢٠٠ مل نسبة كبيرة من FEV1 لامرأة صغيرة، فتفوت القاعدة القديمة تغيراً حقيقياً. معيار ٢٠٢٢ يسأل إن كان التغير يتجاوز ١٠٪ من المتوقع. لا تمنع العلاج لمجرد أن الزيادة أقل من ٢٠٠ مل." }
+        },
+        {
+          q: { en: "What else must you protect against in this test?", ar: "ماذا يجب أن تحذر منه أيضاً في هذا الاختبار؟" },
+          options: [
+            { en: "Calling a short, tired blow 'restriction' — but here there is a plateau and a scooped limb", ar: "تسمية النفخة القصيرة المتعبة تقييداً — لكن هنا توجد هضبة وطرف مقعّر" },
+            { en: "Nothing. Age makes spirometry invalid", ar: "لا شيء. العمر يلغي القياس" },
+            { en: "Skipping the nose clip because she is elderly", ar: "ترك مشبك الأنف لأنها مسنّة" },
+            { en: "Using GOLD 4 because she is over 80", ar: "استخدام GOLD ٤ لأنها فوق ٨٠" }
+          ],
+          correct: 0,
+          why: { en: "Frail patients often stop early. This blow reaches a plateau, so the low ratio is not an early stop. Coach hard, watch the curve, and still treat the person in front of you — COPD is not diagnosed by age alone.", ar: "المرضى الضعفاء يتوقفون باكراً غالباً. هذه النفخة تصل إلى هضبة، فالنسبة المنخفضة ليست توقفاً مبكراً. درّب جيداً وراقب المنحنى، ولا تشخص الداء الانسدادي بالعمر وحده." }
+        }
+      ]
+    },
+    {
+      id: "bd-old-only",
+      tags: ["bd", "asthma", "copd"],
+      person: { name: "Fahad", age: 36, sex: "M", height: 186, eth: "Other / mixed" },
+      title: { en: "Tall man: old 12% and 200 mL rule only", ar: "رجل طويل: قاعدة ١٢٪ و ٢٠٠ مل فقط" },
+      story: {
+        en: "Fahad, 36, is tall and has smoked 8 pack-years. He is wheezy today. Baseline FEV1 is far below his large predicted value. After salbutamol 400 mcg the gain looks impressive in millilitres.",
+        ar: "فهد، ٣٦ سنة، طويل وقد دخن ٨ سنوات باكت. لديه أزيز اليوم. FEV1 الأساسي أقل بكثير من المتوقع الكبير. بعد سالبوتامول ٤٠٠ مكغ تبدو الزيادة كبيرة بالملليلتر."
+      },
+      pre: { fvcFrac: 1, fev1Frac: 0.54, shape: 2.5, peakFrac: 0.09, rise: 0.5 },
+      post: { fvcFrac: 1.02, fev1Frac: 0.62, shape: 2.1, peakFrac: 0.1, rise: 0.5 },
+      expect: { pattern: "obstruction", atser2022: false, old2005: true, gold: 2 },
+      questions: [
+        {
+          q: { en: "Which criterion does this response meet?", ar: "أي معيار تحققه هذه الاستجابة؟" },
+          options: [
+            { en: "The older ≥12% and ≥200 mL rule only — not ATS/ERS 2022", ar: "قاعدة ≥١٢٪ و ≥٢٠٠ مل الأقدم فقط — وليس ATS/ERS ٢٠٢٢" },
+            { en: "ATS/ERS 2022 only", ar: "ATS/ERS ٢٠٢٢ فقط" },
+            { en: "Both", ar: "كلاهما" },
+            { en: "Neither", ar: "لا هذا ولا ذاك" }
+          ],
+          correct: 0,
+          why: { en: "A few hundred millilitres is ≥12% and ≥200 mL from his low baseline, but it is not more than 10% of his large predicted FEV1. Report the 2022 definition when you follow current ATS/ERS, and do not equate every 200 mL gain with asthma.", ar: "بضع مئات من الملل تحقق ≥١٢٪ و ≥٢٠٠ مل من خط أساس منخفض، لكنها لا تتجاوز ١٠٪ من FEV1 المتوقع الكبير. استخدم تعريف ٢٠٢٢ عندما تتبع ATS/ERS الحالية، ولا تساوِ كل زيادة ٢٠٠ مل بالربو." }
+        },
+        {
+          q: { en: "He still wants a label today. What is fair?", ar: "ما زال يريد تسمية اليوم. ما المنصف؟" },
+          options: [
+            { en: "Obstruction on this blow. Asthma vs COPD needs the exposure, the course, and often a repeat when he is well", ar: "انسداد في هذه النفخة. الربو مقابل الداء الانسدادي يحتاج التعرض والمسار وغالباً إعادة عندما يتحسن" },
+            { en: "COPD GOLD 4, start oxygen", ar: "GOLD ٤، ابدأ الأكسجين" },
+            { en: "Normal, because 2022 reversibility is absent", ar: "طبيعي، لأن انعكاسية ٢٠٢٢ غائبة" },
+            { en: "Restriction", ar: "تقييد" }
+          ],
+          correct: 0,
+          why: { en: "The ratio is below the LLN and below 0.70, with FEV1 around half of predicted: airflow obstruction. Absent 2022 reversibility does not make the tracing normal, and one wheezy day does not by itself diagnose COPD.", ar: "النسبة تحت الحد الأدنى وتحت ٠٫٧٠، و FEV1 حول نصف المتوقع: انسداد جريان. غياب انعكاسية ٢٠٢٢ لا يجعل الرسم طبيعياً، ويوم أزيز واحد لا يشخص الداء الانسدادي وحده." }
+        }
+      ]
+    },
+    {
+      id: "copd-g2",
+      tags: ["copd", "bd"],
+      person: { name: "Abdullah", age: 64, sex: "M", height: 170, eth: "Other / mixed" },
+      title: { en: "COPD picture, GOLD 2, little bronchodilator change", ar: "صورة داء انسدادي، GOLD ٢، تغير ضئيل بعد الموسّع" },
+      story: {
+        en: "Abdullah, 64, smoked 40 pack-years and still smokes. He is breathless on hills and has a morning cough. Post-salbutamol (400 mcg, 15 min) the curve barely moves.",
+        ar: "عبد الله، ٦٤ سنة، دخن ٤٠ سنة باكت وما زال يدخن. يضيق في المرتقى وله سعال صباحي. بعد السالبوتامول (٤٠٠ مكغ، ١٥ دقيقة) لا يكاد المنحنى يتحرك."
+      },
+      pre: { fvcFrac: 0.95, fev1Frac: 0.60, shape: 2.4, peakFrac: 0.09, rise: 0.5 },
+      post: { fvcFrac: 0.96, fev1Frac: 0.63, shape: 2.3, peakFrac: 0.09, rise: 0.5 },
+      expect: { pattern: "obstruction", atser2022: false, old2005: false, gold: 2, obsGold: true },
+      questions: [
+        {
+          q: { en: "The post-bronchodilator ratio stays below 0.70 and FEV1 is about 60% predicted. GOLD grade?", ar: "تبقى النسبة بعد الموسّع تحت ٠٫٧٠ و FEV1 نحو ٦٠٪ من المتوقع. درجة GOLD؟" },
+          options: [
+            { en: "GOLD 2 — in the right clinical context (exposure and symptoms)", ar: "GOLD ٢ — في السياق السريري المناسب (تعرض وأعراض)" },
+            { en: "GOLD 1", ar: "GOLD ١" },
+            { en: "GOLD 3", ar: "GOLD ٣" },
+            { en: "Not obstruction, because the inhaler did nothing", ar: "ليس انسداداً، لأن البخاخ لم يفعل شيئاً" }
+          ],
+          correct: 0,
+          why: { en: "GOLD 2 is FEV1 50–79% predicted when FEV1/FVC is below 0.70. A small bronchodilator change is typical of COPD but is not required, and COPD still needs the exposure and the symptoms. Spirometry alone does not start a diagnosis.", ar: "GOLD ٢ هو FEV1 من ٥٠ إلى ٧٩٪ من المتوقع عندما تكون FEV1/FVC تحت ٠٫٧٠. التغير الضئيل بعد الموسّع مألوف في الداء الانسدادي لكنه ليس شرطاً، وما زال التشخيص يحتاج التعرض والأعراض." }
+        },
+        {
+          q: { en: "How severe is the FEV1 reduction by the ATS/ERS 2022 z-score?", ar: "ما شدة انخفاض FEV1 حسب درجة z في ATS/ERS ٢٠٢٢؟" },
+          options: [
+            { en: "Moderate (z between −2.5 and −4)", ar: "متوسطة (z بين −٢٫٥ و −٤)" },
+            { en: "Mild", ar: "خفيفة" },
+            { en: "Severe (z below −4)", ar: "شديدة (z تحت −٤)" },
+            { en: "Severity is the GOLD number, always", ar: "الشدة هي رقم GOLD دائماً" }
+          ],
+          correct: 0,
+          why: { en: "ATS/ERS 2022 grades the FEV1 z-score: mild to −2.5, moderate to −4, severe below −4. GOLD grades the percent predicted. Quote the system you are using.", ar: "ATS/ERS ٢٠٢٢ تدرّج درجة z لـ FEV1: خفيفة حتى −٢٫٥، ومتوسطة حتى −٤، وشديدة تحت −٤. GOLD يدرّج النسبة المئوية. اذكر النظام الذي تستخدمه." }
+        }
+      ]
+    },
+    {
+      id: "copd-g3",
+      tags: ["copd"],
+      person: { name: "Saeed", age: 69, sex: "M", height: 168, eth: "Other / mixed" },
+      title: { en: "Severe scoop, GOLD 3", ar: "تقعّر شديد، GOLD ٣" },
+      story: {
+        en: "Saeed, 69, has a 50 pack-year history, chronic bronchitis and breathlessness on flat ground. This is a post-bronchodilator tracing. The expiratory limb is deeply scooped.",
+        ar: "سعيد، ٦٩ سنة، خمسون سنة باكت، التهاب قصبات مزمن وضيق في الأرض المستوية. هذا رسم بعد الموسّع. طرف الزفير مقعّر بشدة."
+      },
+      pre: { fvcFrac: 0.9, fev1Frac: 0.4, shape: 2.8, peakFrac: 0.08, rise: 0.5 },
+      expect: { pattern: "mixed", gold: 3, obsLLN: true },
+      questions: [
+        {
+          q: { en: "GOLD grade from FEV1 percent predicted, if the post-BD ratio is below 0.70?", ar: "درجة GOLD من نسبة FEV1 المئوية إذا كانت النسبة بعد الموسّع تحت ٠٫٧٠؟" },
+          options: [
+            { en: "GOLD 3 (30–49%)", ar: "GOLD ٣ (٣٠–٤٩٪)" },
+            { en: "GOLD 2", ar: "GOLD ٢" },
+            { en: "GOLD 4", ar: "GOLD ٤" },
+            { en: "Restriction", ar: "تقييد" }
+          ],
+          correct: 0,
+          why: { en: "FEV1 in the 30–49% band is GOLD 3. FVC is also below the LLN, so the tracing is obstruction with a low FVC — gas trapping versus a mixed process waits for TLC. The FEV1 z-score is already in the ATS/ERS severe range (below −4) while GOLD still says 3.", ar: "FEV1 في مدى ٣٠–٤٩٪ هو GOLD ٣. FVC أيضاً تحت الحد الأدنى، فالرسم انسداد مع FVC منخفض — احتباس الغاز مقابل عملية مختلطة ينتظر TLC. درجة z لـ FEV1 أصلاً في مدى «شديد» عند ATS/ERS (تحت −٤) بينما GOLD يقول ٣." }
+        },
+        {
+          q: { en: "The scooped limb means what, physiologically?", ar: "ماذا يعني الطرف المقعّر فيزيولوجياً؟" },
+          options: [
+            { en: "Flow falls off too early as airways collapse — obstructive emptying", ar: "ينخفض الجريان باكراً مع انخماص الطرق — إفراغ انسدادي" },
+            { en: "The patient coughed only after six seconds", ar: "سعل المريض بعد ست ثوانٍ فقط" },
+            { en: "Fibrosis, because the loop is narrow", ar: "تليف، لأن الحلقة ضيقة" },
+            { en: "A leak at the mouthpiece", ar: "تسريب عند المبسم" }
+          ],
+          correct: 0,
+          why: { en: "The concave expiratory limb is the classic obstructive shape. Pair it with the low ratio. A narrow tall loop with a high ratio would suggest restriction instead.", ar: "الطرف الزفيري المقعّر هو الشكل الانسدادي الكلاسيكي. اربطه بالنسبة المنخفضة. الحلقة الضيقة العالية مع نسبة مرتفعة توحي بالتقييد." }
+        }
+      ]
+    },
+    {
+      id: "copd-g4",
+      tags: ["copd"],
+      person: { name: "Nasser", age: 72, sex: "M", height: 165, eth: "Other / mixed" },
+      title: { en: "GOLD 4, very low FEV1", ar: "GOLD ٤، FEV1 منخفض جداً" },
+      story: {
+        en: "Nasser, 72, former heavy smoker, is housebound by dyspnoea. Post-bronchodilator FEV1 is under 30% predicted and the ratio is far below 0.70. There is no acute emergency in the vignette — this is the tracing, not the whole admission.",
+        ar: "ناصر، ٧٢ سنة، مدخن سابق بكثافة، ملازم للبيت بسبب الضيق. FEV1 بعد الموسّع تحت ٣٠٪ من المتوقع والنسبة أبعد من ٠٫٧٠. لا توجد طارئة في القصة — هذا الرسم وليس كل التنويم."
+      },
+      pre: { fvcFrac: 0.85, fev1Frac: 0.28, shape: 3.1, peakFrac: 0.07, rise: 0.5 },
+      expect: { pattern: "mixed", gold: 4 },
+      questions: [
+        {
+          q: { en: "GOLD grade?", ar: "درجة GOLD؟" },
+          options: [
+            { en: "GOLD 4 (FEV1 below 30% predicted)", ar: "GOLD ٤ (FEV1 تحت ٣٠٪ من المتوقع)" },
+            { en: "GOLD 3", ar: "GOLD ٣" },
+            { en: "Normal ratio for age", ar: "نسبة طبيعية للعمر" },
+            { en: "Fixed upper-airway obstruction", ar: "انسداد ثابت في الطريق العلوي" }
+          ],
+          correct: 0,
+          why: { en: "Below 30% predicted with a post-BD ratio under 0.70 is GOLD 4. The z-score is severely reduced. Management is more than the grade: exacerbation history, oxygen assessment, inhaler technique, and vaccines sit outside this tracing.", ar: "أقل من ٣٠٪ من المتوقع مع نسبة بعد الموسّع تحت ٠٫٧٠ هو GOLD ٤. درجة z منخفضة بشدة. التدبير أوسع من الدرجة: قصة التفاقم وتقييم الأكسجين وتقنية البخاخ واللقاحات خارج هذا الرسم." }
+        },
+        {
+          q: { en: "His FVC is also low. Can you diagnose restriction as well?", ar: "FVC منخفض أيضاً. هل تشخص التقييد معه؟" },
+          options: [
+            { en: "No. A low FVC with obstruction may be gas trapping. TLC decides", ar: "لا. FVC المنخفض مع الانسداد قد يكون احتباساً. TLC هو الذي يحسم" },
+            { en: "Yes. Low FVC always means fibrosis", ar: "نعم. انخفاض FVC يعني التليف دائماً" },
+            { en: "Yes, if the patient is over 70", ar: "نعم إذا تجاوز ٧٠ سنة" },
+            { en: "Only if PEF is normal", ar: "فقط إذا كان PEF طبيعياً" }
+          ],
+          correct: 0,
+          why: { en: "Spirometry cannot separate hyperinflation from a mixed restrictive process. Order lung volumes before you add 'restriction' to a severe obstructive tracing.", ar: "قياس التنفس لا يفصل فرط الانتفاخ عن عملية تقييدية مختلطة. اطلب حجوم الرئة قبل أن تضيف «تقييداً» إلى رسم انسدادي شديد." }
+        }
+      ]
+    },
+    {
+      id: "gold1",
+      tags: ["copd"],
+      person: { name: "Khalid", age: 58, sex: "M", height: 172, eth: "Other / mixed" },
+      title: { en: "GOLD 1 — obstruction with a high FEV1 percent", ar: "GOLD ١ — انسداد مع نسبة FEV1 مرتفعة" },
+      story: {
+        en: "Khalid, 58, smoked 25 pack-years and stopped last year. He coughs, but he can still climb stairs. Post-bronchodilator FEV1/FVC is well below 0.70 while FEV1 is still above 80% predicted.",
+        ar: "خالد، ٥٨ سنة، دخن ٢٥ سنة باكت وتوقف العام الماضي. يسعل، لكنه ما زال يصعد الدرج. FEV1/FVC بعد الموسّع أقل بكثير من ٠٫٧٠ بينما FEV1 ما زال فوق ٨٠٪ من المتوقع."
+      },
+      pre: { fvcFrac: 1.05, fev1Frac: 0.84, shape: 1.8, peakFrac: 0.1, rise: 0.5 },
+      expect: { pattern: "obstruction", gold: 1, obsGold: true },
+      questions: [
+        {
+          q: { en: "What is the GOLD grade?", ar: "ما درجة GOLD؟" },
+          options: [
+            { en: "GOLD 1 — ratio below 0.70 and FEV1 at least 80% predicted", ar: "GOLD ١ — النسبة تحت ٠٫٧٠ و FEV1 لا يقل عن ٨٠٪ من المتوقع" },
+            { en: "Normal, because FEV1 percent is high", ar: "طبيعي، لأن نسبة FEV1 مرتفعة" },
+            { en: "GOLD 2", ar: "GOLD ٢" },
+            { en: "Restriction", ar: "تقييد" }
+          ],
+          correct: 0,
+          why: { en: "A high FEV1 percent does not cancel a low ratio. GOLD 1 is real airflow obstruction. ATS/ERS will still call the ratio abnormal if it is below the LLN, and may call FEV1 itself preserved if its z-score is above −1.645.", ar: "ارتفاع نسبة FEV1 لا يلغي انخفاض النسبة. GOLD ١ انسداد حقيقي. ATS/ERS ما زالت تعدّ النسبة غير طبيعية إذا كانت تحت الحد الأدنى، وقد تعد FEV1 نفسه محفوظاً إذا كانت z أعلى من −١٫٦٤٥." }
+        },
+        {
+          q: { en: "Is 'mild' the same word in GOLD and in ATS/ERS 2022?", ar: "هل كلمة «خفيف» تعني الشيء نفسه في GOLD وفي ATS/ERS ٢٠٢٢؟" },
+          options: [
+            { en: "No. GOLD 1 is an FEV1 percent band. ATS/ERS mild is an FEV1 z-score from −1.65 to −2.5", ar: "لا. GOLD ١ مدى نسبة مئوية. الخفيف في ATS/ERS هو درجة z من −١٫٦٥ إلى −٢٫٥" },
+            { en: "Yes. The documents use one scale", ar: "نعم. الوثيقتان تستخدمان سلماً واحداً" },
+            { en: "Mild always means FEV1 below 30%", ar: "الخفيف يعني دائماً FEV1 تحت ٣٠٪" },
+            { en: "Mild means the patient has no symptoms", ar: "الخفيف يعني أن المريض بلا أعراض" }
+          ],
+          correct: 0,
+          why: { en: "Do not translate GOLD 1 into 'ATS mild' without looking at the z-score. Symptoms are graded separately in GOLD (the A/B/E groups), not by this tracing.", ar: "لا تترجم GOLD ١ إلى «خفيف حسب ATS» من غير درجة z. الأعراض تُدرّج في GOLD وحدها (مجموعات A/B/E)، لا بهذا الرسم." }
+        }
+      ]
+    },
+    {
+      id: "restriction",
+      tags: ["restriction"],
+      person: { name: "Maha", age: 47, sex: "F", height: 160, eth: "Other / mixed" },
+      title: { en: "Possible restriction — narrow tall loop", ar: "تقييد محتمل — حلقة ضيقة مرتفعة" },
+      story: {
+        en: "Maha, 47, never smoked. Six months of dry cough and progressive dyspnoea. Fine crackles at both bases. The loop is narrow and tall, the ratio is high, and FVC is clearly below the LLN. Quality is acceptable.",
+        ar: "مها، ٤٧ سنة، لم تدخن. ستة أشهر من سعال جاف وضيق مترقٍ. فرقعات ناعمة في القاعدتين. الحلقة ضيقة ومرتفعة، والنسبة عالية، و FVC تحت الحد الأدنى بوضوح. الجودة مقبولة."
+      },
+      pre: { fvcFrac: 0.62, fev1Frac: 0.7, shape: 0.62, peakFrac: 0.11, rise: 0.5 },
+      expect: { pattern: "possible-restriction", obsLLN: false },
+      questions: [
+        {
+          q: { en: "What can you say from spirometry alone?", ar: "ماذا تقول من قياس التنفس وحده؟" },
+          options: [
+            { en: "A restrictive pattern is possible. Confirm with TLC before you call it restriction", ar: "نمط تقييدي محتمل. أكّد بـ TLC قبل أن تسميه تقييداً" },
+            { en: "Proven pulmonary fibrosis", ar: "تليف رئوي مؤكد" },
+            { en: "COPD GOLD 3", ar: "GOLD ٣" },
+            { en: "The high ratio means obstruction", ar: "النسبة العالية تعني انسداداً" }
+          ],
+          correct: 0,
+          why: { en: "A low FVC with a preserved FEV1/FVC only suggests restriction. Obesity, poor effort (not this blow) and early interstitial disease can look alike until TLC, and DLCO, are measured.", ar: "انخفاض FVC مع FEV1/FVC محفوظ يوحي فقط بالتقييد. السمنة والجهد الضعيف (وليس هذه النفخة) ومرض النسيج المبكر تتشابه حتى يُقاس TLC و DLCO." }
+        },
+        {
+          q: { en: "Which extra test fits this story best?", ar: "أي اختبار إضافي يناسب هذه القصة؟" },
+          options: [
+            { en: "Full lung volumes and DLCO", ar: "حجوم الرئة الكاملة و DLCO" },
+            { en: "Nothing else. The ratio is enough", ar: "لا شيء. النسبة كافية" },
+            { en: "Peak flow diary only", ar: "مفكرة ذروة الجريان فقط" },
+            { en: "Bronchial challenge today, before volumes", ar: "اختبار تحدٍ قصبي اليوم قبل الحجوم" }
+          ],
+          correct: 0,
+          why: { en: "TLC confirms or refutes restriction. DLCO helps when interstitial or vascular disease is on the list. A challenge test is for suspected asthma with normal spirometry, which is not this tracing.", ar: "TLC يؤكد التقييد أو ينفيه. DLCO يفيد عندما يكون مرض النسيج أو الأوعية في القائمة. اختبار التحدي لحالة يُشتبه فيها الربو مع قياس طبيعي، وهذا ليس ذلك الرسم." }
+        }
+      ]
+    },
+    {
+      id: "mixed",
+      tags: ["mixed", "copd"],
+      person: { name: "Ibrahim", age: 66, sex: "M", height: 169, eth: "Other / mixed" },
+      title: { en: "Low ratio and low FVC — do not call it mixed yet", ar: "نسبة منخفضة و FVC منخفض — لا تسمِّه مختلطاً بعد" },
+      story: {
+        en: "Ibrahim, 66, smoked 35 pack-years and has previous tuberculosis treatment. FEV1/FVC is below the LLN and FVC is below the LLN. The limb is scooped.",
+        ar: "إبراهيم، ٦٦ سنة، دخن ٣٥ سنة باكت وعولج سابقاً من السل. FEV1/FVC تحت الحد الأدنى و FVC تحت الحد الأدنى. الطرف مقعّر."
+      },
+      pre: { fvcFrac: 0.68, fev1Frac: 0.45, shape: 2.3, peakFrac: 0.09, rise: 0.5 },
+      expect: { pattern: "mixed", obsLLN: true },
+      questions: [
+        {
+          q: { en: "The safest spirometry conclusion?", ar: "الخلاصة الأسلم من قياس التنفس؟" },
+          options: [
+            { en: "Obstruction with a low FVC. This may be gas trapping or a mixed process — TLC next", ar: "انسداد مع FVC منخفض. قد يكون احتباساً أو عملية مختلطة — التالي TLC" },
+            { en: "Pure restriction, ignore the ratio", ar: "تقييد صرف، تجاهل النسبة" },
+            { en: "Normal ageing", ar: "شيخوخة طبيعية" },
+            { en: "Upper-airway obstruction only", ar: "انسداد الطريق العلوي فقط" }
+          ],
+          correct: 0,
+          why: { en: "ATS/ERS 2022: when the ratio and the FVC are both below the LLN you cannot tell air trapping from restriction on spirometry. 'Mixed' is a lung-volume diagnosis.", ar: "ATS/ERS ٢٠٢٢: إذا كانت النسبة و FVC تحت الحد الأدنى فلا تفرّق قياسياً بين احتباس الهواء والتقييد. «المختلط» تشخيص حجوم رئوية." }
+        },
+        {
+          q: { en: "Why mention the old tuberculosis?", ar: "لماذا تُذكر قصة السل؟" },
+          options: [
+            { en: "Destroyed lung can truly mix obstruction and restriction, which is why volumes matter", ar: "الرئة المخرَّبة قد تجمع الانسداد والتقييد حقاً، لذلك تهم الحجوم" },
+            { en: "It proves the tracing is a leak", ar: "هي تثبت أن الرسم تسريب" },
+            { en: "It cancels the need for spirometry", ar: "هي تلغي الحاجة إلى قياس التنفس" },
+            { en: "It raises the LLN by 20%", ar: "هي ترفع الحد الأدنى ٢٠٪" }
+          ],
+          correct: 0,
+          why: { en: "The history changes the probability, not the reading rules. You still need TLC (and a clinical review) before you write 'mixed defect'.", ar: "القصة تغيّر الاحتمال لا قواعد القراءة. ما زلت تحتاج TLC (ومراجعة سريرية) قبل أن تكتب «خللاً مختلطاً»." }
+        }
+      ]
+    },
+    {
+      id: "prism",
+      tags: ["prism", "restriction"],
+      person: { name: "Yusuf", age: 57, sex: "M", height: 168, eth: "Other / mixed" },
+      title: { en: "PRISm — preserved ratio, impaired FEV1", ar: "PRISm — نسبة محفوظة و FEV1 منخفض" },
+      story: {
+        en: "Yusuf, 57, quit smoking 5 years ago (20 pack-years). BMI is 36. No crackles. FEV1 is below the LLN, FVC is low as well, and the ratio stays above the LLN and above 0.70. The loop is small but not scooped.",
+        ar: "يوسف، ٥٧ سنة، أقلع منذ ٥ سنوات (٢٠ سنة باكت). منسب كتلة الجسم ٣٦. لا فرقعات. FEV1 تحت الحد الأدنى، و FVC منخفض أيضاً، والنسبة تبقى فوق الحد الأدنى وفوق ٠٫٧٠. الحلقة صغيرة وليست مقعّرة."
+      },
+      pre: { fvcFrac: 0.74, fev1Frac: 0.7, shape: 0.8, peakFrac: 0.12, rise: 0.5 },
+      expect: { pattern: "possible-restriction", obsLLN: false, obsGold: false },
+      questions: [
+        {
+          q: { en: "Which label fits before TLC is known?", ar: "أي تسمية تناسب قبل معرفة TLC؟" },
+          options: [
+            { en: "PRISm / possible restriction. Do not call it COPD, and do not call it proven restriction", ar: "PRISm / تقييد محتمل. لا تسمِّه دااءً انسدادياً ولا تقييداً مؤكداً" },
+            { en: "COPD GOLD 2, because he smoked", ar: "GOLD ٢ لأنه دخن" },
+            { en: "Normal, because the ratio is above 0.70", ar: "طبيعي لأن النسبة فوق ٠٫٧٠" },
+            { en: "Fixed upper-airway obstruction", ar: "انسداد ثابت في الطريق العلوي" }
+          ],
+          correct: 0,
+          why: { en: "Preserved-ratio impaired spirometry (low FEV1, ratio above 0.70 or the LLN) is common in obesity and in former smokers. The same numbers are a 'possible restriction' pattern in ATS/ERS 2022. TLC is often normal in PRISm and low in true restriction.", ar: "قياس النسبة المحفوظة مع FEV1 المنخفض شائع في السمنة والمدخنين السابقين. الأرقام نفسها نمط «تقييد محتمل» في ATS/ERS ٢٠٢٢. TLC كثيراً ما يكون طبيعياً في PRISm ومنخفضاً في التقييد الحقيقي." }
+        },
+        {
+          q: { en: "What do you order next?", ar: "ماذا تطلب بعد ذلك؟" },
+          options: [
+            { en: "Lung volumes. Add DLCO if the story suggests interstitial or vascular disease", ar: "حجوم الرئة. أضف DLCO إذا أوحت القصة بمرض نسيجي أو وعائي" },
+            { en: "Nothing. Start triple inhaler therapy for GOLD 4", ar: "لا شيء. ابدأ علاجاً استنشاقياً ثلاثياً لـ GOLD ٤" },
+            { en: "A nose clip only", ar: "مشبك أنف فقط" },
+            { en: "Repeat the ratio using 0.80 as the cutoff at any age", ar: "أعد النسبة باستخدام ٠٫٨٠ حداً في كل عمر" }
+          ],
+          correct: 0,
+          why: { en: "Spirometry has done its job: the ratio is preserved and the volumes are small. Only TLC sorts PRISm from restriction.", ar: "قياس التنفس أدى مهمته: النسبة محفوظة والحجوم صغيرة. TLC وحده يفرز PRISm من التقييد." }
+        }
+      ]
+    },
+    {
+      id: "poor-effort",
+      tags: ["poor"],
+      person: { name: "Hassan", age: 52, sex: "M", height: 174, eth: "Other / mixed" },
+      title: { en: "Poor effort — do not call it restriction", ar: "جهد ضعيف — لا تسمِّه تقييداً" },
+      story: {
+        en: "Hassan, 52, is squeezed into a pre-op slot. He blows for under two seconds, the peak is low, and there is no plateau. A colleague glances at the small volume and writes 'restriction'.",
+        ar: "حسن، ٥٢ سنة، حُشر في موعد ما قبل العملية. ينفخ أقل من ثانيتين، والذروة منخفضة، ولا توجد هضبة. زميل يرى الحجم الصغير ويكتب «تقييد»."
+      },
+      pre: { absolute: true, fvcFrac: 1, pef: 3.4, shape: 0.85, peakFrac: 0.18, rise: 0.7, stopAt: 1.7, submax: true },
+      expect: { qualityFail: true },
+      questions: [
+        {
+          q: { en: "What is the correct next step?", ar: "ما الخطوة التالية الصحيحة؟" },
+          options: [
+            { en: "Do not interpret the pattern. Coach again and repeat — this is a poor, early stop", ar: "لا تفسّر النمط. أعد التدريب والتكرار — هذا توقف مبكر وجهد ضعيف" },
+            { en: "Restrictive defect. Book DLCO and tell anaesthesia the lungs are small", ar: "خلل تقييدي. احجز DLCO وأخبر التخدير أن الرئة صغيرة" },
+            { en: "COPD GOLD 4", ar: "GOLD ٤" },
+            { en: "Significant bronchodilator response", ar: "استجابة مهمة للموسّع" }
+          ],
+          correct: 0,
+          why: { en: "Early termination without a plateau (and a weak peak) makes FVC, and often the pattern, unusable. A short blow cuts the volume and can imitate restriction. The 2019 end-of-test rule is a plateau (≤25 mL in the last second) or an exhalation of at least 15 seconds. Coaching still aims for 6 seconds so you do not stop a slow blow too soon.", ar: "التوقف المبكر بلا هضبة (مع ذروة ضعيفة) يجعل FVC، وغالباً النمط، غير قابل للاستخدام. النفخة القصيرة تقطع الحجم وقد تقلّد التقييد. قاعدة نهاية الاختبار ٢٠١٩ هي هضبة (≤٢٥ مل في الثانية الأخيرة) أو زفير ١٥ ثانية على الأقل. التدريب ما زال يستهدف ٦ ثوانٍ حتى لا تُوقف نفخة بطيئة باكراً." }
+        },
+        {
+          q: { en: "Which clue is the poor-effort clue here?", ar: "ما قرينة الجهد الضعيف هنا؟" },
+          options: [
+            { en: "The blow stops while volume is still rising, and the peak is small", ar: "تتوقف النفخة والحجم ما زال يرتفع، والذروة صغيرة" },
+            { en: "A deep scoop with a 14-second plateau", ar: "تقعّر عميق مع هضبة ١٤ ثانية" },
+            { en: "A flat inspiratory and expiratory limb", ar: "طرف شهيق وزفير مسطحان" },
+            { en: "FEV1 rising by 15% of predicted after salbutamol", ar: "ارتفاع FEV1 بنسبة ١٥٪ من المتوقع بعد السالبوتامول" }
+          ],
+          correct: 0,
+          why: { en: "Look at the volume-time curve, not only the final FVC number. If it is still climbing when the patient stops, you do not have a usable FVC. Compare the peak with the predicted loop: a very low, blunted peak is submaximal effort.", ar: "انظر إلى منحنى الحجم-الزمن لا إلى رقم FVC وحده. إذا كان ما زال يصعد عندما يتوقف المريض فليس لديك FVC صالح. قارن الذروة بالحلقة المتوقعة: الذروة المنخفضة الكليلة جهد دون الأقصى." }
+        }
+      ]
+    },
+    {
+      id: "fixed-uao",
+      tags: ["uao"],
+      person: { name: "Aisha", age: 41, sex: "F", height: 158, eth: "Other / mixed" },
+      title: { en: "Fixed upper-airway obstruction", ar: "انسداد ثابت في الطريق الهوائي العلوي" },
+      story: {
+        en: "Aisha, 41, was intubated for two weeks last year. She now has noisy breathing in and out. The loop is clipped flat on the way out and on the way in. FEV1 (mL) divided by PEF (L/min) is high.",
+        ar: "عائشة، ٤١ سنة، تُنوبت أسبوعين العام الماضي. لديها الآن نفس مسموع شهيقاً وزفيراً. الحلقة مقصوصة مسطحة في الخروج والدخول. FEV1 بالمل مقسوماً على PEF باللتر/دقيقة مرتفع."
+      },
+      pre: { absolute: true, fvcFrac: 0.95, pef: 2.5, shape: 0.35, peakFrac: 0.06, rise: 0.45, expCap: 2.5, inspCap: 2.2, pif: 6 },
+      expect: { loop: "fixed" },
+      questions: [
+        {
+          q: { en: "What does the loop show?", ar: "ماذا تُظهر الحلقة؟" },
+          options: [
+            { en: "Fixed upper-airway obstruction — both limbs are flat", ar: "انسداد ثابت في الطريق العلوي — الطرفان مسطحان" },
+            { en: "Variable extrathoracic obstruction — only inspiration is flat", ar: "انسداد خارج الصدر متغير — الشهيق وحده مسطح" },
+            { en: "A normal loop", ar: "حلقة طبيعية" },
+            { en: "Isolated restriction with a tall peak", ar: "تقييد معزول مع ذروة عالية" }
+          ],
+          correct: 0,
+          why: { en: "A fixed central narrowing limits flow both ways, so the loop becomes a box. Empey's index, FEV1 in mL over PEF in L/min, above about 10 is a clue, not an ATS grade. Look in the trachea: stenosis, goitre, tumour.", ar: "التضيق المركزي الثابت يحد الجريان في الاتجاهين فتصير الحلقة صندوقاً. مشعر إمبي، FEV1 بالمل على PEF باللتر/دقيقة، فوق ١٠ تقريباً قرينة لا درجة ATS. ابحث في الرغامى: تضيق، درق، ورم." }
+        },
+        {
+          q: { en: "Why might the FEV1/FVC ratio mislead you?", ar: "لماذا قد تضللّك نسبة FEV1/FVC؟" },
+          options: [
+            { en: "The ratio can look ordinary or only mildly abnormal while PEF is disproportionately low", ar: "قد تبدو النسبة عادية أو غير طبيعية قليلاً بينما PEF منخفض بما لا يتناسب" },
+            { en: "The ratio is always below 0.40 in upper-airway obstruction", ar: "النسبة دائماً تحت ٠٫٤٠ في انسداد الطريق العلوي" },
+            { en: "Upper-airway obstruction cannot change spirometry", ar: "انسداد الطريق العلوي لا يغيّر القياس" },
+            { en: "Only DLCO diagnoses it", ar: "DLCO وحده يشخصه" }
+          ],
+          correct: 0,
+          why: { en: "Read the shape and the peak, not only the ratio. A boxed loop with a low PEF is a reason to examine the upper airway, even when FEV1 is only a little reduced.", ar: "اقرأ الشكل والذروة لا النسبة وحدها. الحلقة الصندوقية مع PEF منخفض سبب لفحص الطريق العلوي حتى لو كان FEV1 منخفضاً قليلاً." }
+        }
+      ]
+    },
+    {
+      id: "vcd",
+      tags: ["uao"],
+      person: { name: "Lama", age: 23, sex: "F", height: 164, eth: "Other / mixed" },
+      title: { en: "Variable extrathoracic obstruction", ar: "انسداد خارج الصدر متغير" },
+      story: {
+        en: "Lama, 23, a student, has sudden noisy inspiration during matches. She has been treated as asthma without benefit. Expiration looks nearly normal. Inspiration is sliced flat.",
+        ar: "لمى، ٢٣ سنة، طالبة، يصيبها شهيق مسموع مفاجئ في المباريات. عولجت كربو بلا فائدة. الزفير شبه طبيعي. الشهيق مقطوع مسطحاً."
+      },
+      pre: { fvcFrac: 1, fev1Frac: 0.96, shape: 0.85, peakFrac: 0.12, rise: 0.5, inspCap: 1.35, pifFactor: 1.15 },
+      expect: { pattern: "normal", loop: "extrathoracic" },
+      questions: [
+        {
+          q: { en: "Which pattern is this?", ar: "ما هذا النمط؟" },
+          options: [
+            { en: "Variable extrathoracic obstruction (inspiratory limb flat)", ar: "انسداد خارج الصدر متغير (طرف الشهيق مسطح)" },
+            { en: "Variable intrathoracic obstruction (expiratory limb flat)", ar: "انسداد داخل الصدر متغير (طرف الزفير مسطح)" },
+            { en: "Severe COPD", ar: "داء انسدادي شديد" },
+            { en: "Restriction", ar: "تقييد" }
+          ],
+          correct: 0,
+          why: { en: "Outside the chest, the airway narrows on inspiration (tracheomalacia above the thoracic inlet, inducible laryngeal obstruction / vocal-cord dysfunction). Numbers may be almost normal, so the picture is the diagnosis. ENT or laryngoscopy is the next clinical step, not a higher ICS dose by reflex.", ar: "خارج الصدر يضيق الطريق في الشهيق (لين الرغامى فوق مدخل الصدر، أو انسداد حنجري مستحث / خلل حركة الحبال). قد تكون الأرقام شبه طبيعية، فالصورة هي التشخيص. الأنف والأذن أو تنظير الحنجرة هو التالي، لا رفع الستيرويد الاستنشاقي تلقائياً." }
+        },
+        {
+          q: { en: "How is this different from a fixed upper-airway lesion?", ar: "كيف يختلف هذا عن آفة علوية ثابتة؟" },
+          options: [
+            { en: "Fixed lesions flatten both limbs. Here expiration is spared", ar: "الآفة الثابتة تسطّح الطرفين. هنا الزفير سليم" },
+            { en: "There is no difference", ar: "لا فرق" },
+            { en: "Fixed lesions only change DLCO", ar: "الآفة الثابتة تغيّر DLCO فقط" },
+            { en: "This pattern is always a cough artifact", ar: "هذا النمط دائماً سعلة" }
+          ],
+          correct: 0,
+          why: { en: "Compare the two limbs. One flat limb is variable obstruction. Two flat limbs are a fixed narrowing. A cough is a notch in the first second, not a whole flat inspiratory curve.", ar: "قارن الطرفين. طرف واحد مسطح انسداد متغير. طرفان مسطحان تضيق ثابت. السعلة ثلمة في الثانية الأولى، لا منحنى شهيق مسطح بالكامل." }
+        }
+      ]
+    },
+    {
+      id: "discord-old",
+      tags: ["discordance", "normal"],
+      person: { name: "Maryam", age: 80, sex: "F", height: 155, eth: "Other / mixed" },
+      title: { en: "Elderly: GOLD 0.70 says yes, LLN says no", ar: "مسنّة: ٠٫٧٠ تقول نعم، والحد الأدنى يقول لا" },
+      story: {
+        en: "Maryam, 80, never smoked and walked in without dyspnoea. FEV1/FVC is  under 0.70 but above her LLN. FEV1 and FVC are within the normal z-score range. A form on the ward still uses 0.70 for everyone.",
+        ar: "مريم، ٨٠ سنة، لم تدخن وحضرت بلا ضيق. FEV1/FVC تحت ٠٫٧٠ لكنها فوق حدها الأدنى. FEV1 و FVC ضمن مدى z الطبيعي. نموذج في الجناح ما زال يستخدم ٠٫٧٠ للجميع."
+      },
+      pre: { fvcFrac: 0.9, fev1Frac: 0.88, shape: 0.95, peakFrac: 0.12, rise: 0.5 },
+      expect: { pattern: "normal", obsLLN: false, obsGold: true },
+      questions: [
+        {
+          q: { en: "Using the LLN (ATS/ERS), is there obstruction?", ar: "باستخدام الحد الأدنى (ATS/ERS)، هل يوجد انسداد؟" },
+          options: [
+            { en: "No. The ratio is above the LLN. GOLD 0.70 over-calls obstruction in older adults", ar: "لا. النسبة فوق الحد الأدنى. نسبة ٠٫٧٠ في GOLD تفرط في تشخيص الانسداد عند كبار السن" },
+            { en: "Yes. Any ratio under 0.70 is COPD at any age", ar: "نعم. أي نسبة تحت ٠٫٧٠ هي داء انسدادي في أي عمر" },
+            { en: "Yes, because she is 80", ar: "نعم لأنها في الثمانين" },
+            { en: "Only if DLCO is low", ar: "فقط إذا كان DLCO منخفضاً" }
+          ],
+          correct: 0,
+          why: { en: "The LLN of FEV1/FVC falls with age. A ratio of 0.65 can be normal at 80 and abnormal at 25. GOLD's fixed 0.70 is a case-finding tool that over-calls older never-smokers. Do not label COPD from 0.70 alone.", ar: "الحد الأدنى لـ FEV1/FVC ينخفض مع العمر. نسبة ٠٫٦٥ قد تكون طبيعية في سن ٨٠ وغير طبيعية في سن ٢٥. نسبة GOLD الثابتة ٠٫٧٠ أداة اكتشاف تفرط في التشخيص عند كبار غير المدخنين. لا تسمِّ الداء الانسدادي من ٠٫٧٠ وحدها." }
+        },
+        {
+          q: { en: "What will you write in the chart?", ar: "ماذا تكتب في الملف؟" },
+          options: [
+            { en: "Spirometry within normal limits by LLN. The fixed ratio would disagree. No COPD label from this test", ar: "القياس ضمن الطبيعي حسب الحد الأدنى. النسبة الثابتة تخالف ذلك. لا تسمية داء انسدادي من هذا الاختبار" },
+            { en: "COPD GOLD 1. Start a LAMA today", ar: "GOLD ١. ابدأ مضاداً موسكارينياً مديد المفعول اليوم" },
+            { en: "Restriction", ar: "تقييد" },
+            { en: "Reject the test because she is over 75", ar: "ارفض الاختبار لأنها فوق ٧٥" }
+          ],
+          correct: 0,
+          why: { en: "Say which rule you used. Family medicine notes that travel between GOLD pathway documents and ATS/ERS reports should show the disagreement, not hide it.", ar: "اذكر القاعدة التي استخدمتها. طب الأسرة ينقل بين وثائق GOLD وتقارير ATS/ERS، فيجب أن يُظهر الخلاف لا أن يخفيه." }
+        }
+      ]
+    },
+    {
+      id: "discord-young",
+      tags: ["discordance", "asthma"],
+      person: { name: "Faisal", age: 21, sex: "M", height: 178, eth: "Other / mixed" },
+      title: { en: "Young adult: 0.70 says no, LLN says yes", ar: "شاب: ٠٫٧٠ تقول لا، والحد الأدنى يقول نعم" },
+      story: {
+        en: "Faisal, 21, wheezes in the cold. He has never smoked. FEV1/FVC is above 0.70 and below his LLN. Someone calls the test 'normal because it is over 0.70'.",
+        ar: "فيصل، ٢١ سنة، يصفر في البرد. لم يدخن. FEV1/FVC فوق ٠٫٧٠ وتحت حده الأدنى. أحدهم يسمي الاختبار «طبيعياً لأنه فوق ٠٫٧٠»."
+      },
+      pre: { fvcFrac: 0.93, fev1Frac: 0.8, shape: 1.55, peakFrac: 0.11, rise: 0.5 },
+      expect: { pattern: "obstruction", obsLLN: true, obsGold: false },
+      questions: [
+        {
+          q: { en: "Is this obstruction by ATS/ERS (LLN)?", ar: "هل هذا انسداد حسب ATS/ERS (الحد الأدنى)؟" },
+          options: [
+            { en: "Yes. In young adults the LLN is above 0.70, so GOLD can miss obstruction", ar: "نعم. عند الشباب الحد الأدنى أعلى من ٠٫٧٠، فقد تفوت GOLD الانسداد" },
+            { en: "No. Over 0.70 is always normal", ar: "لا. فوق ٠٫٧٠ طبيعي دائماً" },
+            { en: "No. Obstruction starts only after age 40", ar: "لا. الانسداد يبدأ بعد ٤٠ فقط" },
+            { en: "Yes, but only if FEV1 is under 50%", ar: "نعم، فقط إذا كان FEV1 تحت ٥٠٪" }
+          ],
+          correct: 0,
+          why: { en: "Use the LLN when you follow ATS/ERS 2022. A young man can have symptomatic asthma with a ratio of 0.72. The fixed 0.70 cutoff is the one that fails him, not the LLN.", ar: "استخدم الحد الأدنى عندما تتبع ATS/ERS ٢٠٢٢. قد يكون لدى الشاب ربو عرضي بنسبة ٠٫٧٢. حد ٠٫٧٠ الثابت هو الذي يفوته، لا الحد الأدنى." }
+        },
+        {
+          q: { en: "What belongs in the plan?", ar: "ماذا يدخل في الخطة؟" },
+          options: [
+            { en: "Treat this as airflow obstruction. A bronchodilator test, and the symptom pattern, come next", ar: "عامل هذا كانسداد جريان. اختبار الموسّع ونمط الأعراض هما التالي" },
+            { en: "Reassure and discharge with no follow-up", ar: "طمئنه واخرج بلا متابعة" },
+            { en: "Label COPD GOLD 1", ar: "سمِّه GOLD ١" },
+            { en: "Order DLCO as the only test", ar: "اطلب DLCO اختباراً وحيداً" }
+          ],
+          correct: 0,
+          why: { en: "He is 21 and has never smoked. COPD is the wrong frame. Show him a bronchodilator test and relate the tracing to triggers. GINA uses reversibility as support, not as the whole diagnosis.", ar: "عمره ٢١ ولم يدخن. الداء الانسدادي إطار خاطئ. أعرض عليه اختبار موسّع واربط الرسم بالمحرّضات. جينا تستخدم الانعكاسية سنداً لا تشخيصاً كاملاً." }
+        }
+      ]
+    }
+  ];
+
+  if (typeof module !== "undefined" && module.exports) module.exports = CASES;
+  else root.SPIRO_CASES = CASES;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* Spirometry Simulator v1 — educational, offline, not for clinical use. */
+(function () {
+  "use strict";
+  var P = window.SpiroPhysio;
+  var CASES = window.SPIRO_CASES;
+  var KEY = "spiro-sim-v1";
+
+  var I18N = {
+    en: {
+      brand: "Spirometry Simulator",
+      sub: "Family medicine · v1 · educational",
+      home: "Home", perform: "Perform", quality: "Quality", loops: "Loops", interpret: "Read", quiz: "Quiz", credits: "Credits",
+      large: "A+",
+      badge: "Educational · not for clinical use",
+      heroH: "Coach the blow. Read the loop.",
+      heroL: "An offline trainer for family medicine residents. Synthetic curves, a bedside script, and ATS/ERS-style decisions — for teaching, never for a real patient.",
+      discB: "Educational simulation — not for clinical use.",
+      disc: "Curves and predicted numbers are synthetic. Official GLI tables are not included. Nothing you type leaves this device.",
+      cPerform: "Performing the test", cPerformS: "Indications, coaching words, the candle drill, and the salbutamol protocol.",
+      cQuality: "Quality and spot-the-error", cQualityS: "ATS/ERS 2019 acceptability, repeatability, grades A–F.",
+      cLoops: "Flow-volume loops", cLoopsS: "Normal, scooped, narrow, upper-airway, and poor effort — drawn live.",
+      cRead: "Interpretation and cases", cReadS: "LLN versus 0.70, severity, bronchodilator rules, 16 fictional cases.",
+      cQuiz: "Practice quiz", cQuizS: "Scored on this device only.",
+      cBlow: "Candle drill", cBlowS: "Blow into the mic, or press and hold. The curve is simulated.",
+      progress: "Progress on this device",
+      ind: "Indications", risk: "Risks", prep: "Prepare", script: "Script", blow: "Blow", bd: "Reversibility",
+      criteria: "Criteria", examples: "Examples", spot: "Spot the error", grades: "Grades",
+      algo: "Steps", ruler: "0.70 vs LLN", calc: "Calculator", cases: "Cases",
+      start: "Start", again: "Again", next: "Next", back: "Back", check: "Show result",
+      speak: "Speak", speakAll: "Read the script",
+      hold: "Press and hold — BLAST",
+      holding: "Blowing… keep going",
+      tryMic: "Try the microphone",
+      stopMic: "Stop and score",
+      micBanner: "Microphone is off. On a file opened from disk (file://) most browsers block the mic because it is not a secure page. Press and hold instead. A local http://localhost page can ask for the mic; the curve is still simulated, not a real litre measurement.",
+      micFail: "The microphone was blocked or is missing. Press and hold still runs the drill.",
+      micOn: "Microphone is listening. Blow steadily — it detects effort, not litres.",
+      noVoice: "No speech voice on this device. Read the large line aloud.",
+      noArVoice: "No Arabic voice installed. The Arabic line stays on screen.",
+      predNote: "Predicted values are an original adult approximation (ages 18–90, no ethnicity term). They are not GLI-2012 or GLI Global. For education only.",
+      all: "All",
+      pre: "Before inhaler", post: "After inhaler", both: "Both",
+      acceptable: "Acceptable blow",
+      notAccept: "Do not interpret this blow",
+      saved: "Saved on this device",
+      yourScore: "Score",
+      best: "Best",
+      emptyQuiz: "Answer a case or a quiz and the score will sit here.",
+      age: "Age (years)", sex: "Sex", height: "Height (cm)",
+      male: "Male", female: "Female",
+      outOfRange: "This educational model is for adults about 18–90 years and height 140–210 cm. Numbers outside that are clamped and must not be used clinically.",
+      fev1gt: "FEV1 is larger than FVC. Check the typing.",
+      severity: "FEV1 severity (z)",
+      gold: "GOLD grade if ratio < 0.70",
+      none: "not applicable",
+      plateauYes: "Plateau: yes", plateauNo: "Plateau: no",
+      coach6: "Coaching target is still ≥ 6 s, so a slow blow is not cut off early.",
+      filter: "Filter",
+      qOf: "Question",
+      correctN: "Correct",
+      roundDone: "Round complete",
+      spotIntro: "Name the quality problem. One scooped blow is acceptable — abnormality is not the same as a bad test.",
+      gradeIntro: "ATS/ERS 2019 grades each of FEV1 and FVC. Here the two parameters share one repeatability gap.",
+      diff: "Gap between the two best acceptable values",
+      acc: "Acceptable blows",
+      usable: "Usable but not acceptable",
+      answer: "Answer",
+      why: "Why",
+      refs: "References",
+      sources: "Sources, licences, and what was reused",
+      algoLead: "Read quality first. Then the ratio, then the size, then the inhaler, then what spirometry cannot see.",
+      rulerLead: "Drag age. The amber mark is 0.70. The teal mark is this model's LLN for the ratio.",
+      calcLead: "Type a blow. The steps light up from these educational numbers only.",
+      loopLead: "Presets plus a severity slider. The dashed loop is the educational predicted blow.",
+      severityL: "Severity",
+      more: "Shape lab",
+      ethNote: "Ethnicity is recorded the way a Medina clinic might type it. This model does not apply an ethnicity coefficient — GLI-2012 has no Saudi equation, and the official tables are not in this file.",
+      empey: "Empey index (clue only)",
+      nextTest: "What spirometry cannot finish"
+    },
+    ar: {
+      brand: "محاكي قياس التنفس",
+      sub: "طب الأسرة · الإصدار ١ · تعليمي",
+      home: "البداية", perform: "الأداء", quality: "الجودة", loops: "الحلقات", interpret: "القراءة", quiz: "اختبار", credits: "المصادر",
+      large: "أ+",
+      badge: "تعليمي · ليس للاستعمال السريري",
+      heroH: "درّب النفخة. اقرأ الحلقة.",
+      heroL: "تدريب بلا إنترنت لأطباء طب الأسرة. منحنيات مصنوعة، ونص سريري، وقرارات بأسلوب ATS/ERS — للتعليم، لا لمريض حقيقي.",
+      discB: "محاكاة تعليمية — ليست للاستعمال السريري.",
+      disc: "المنحنيات والأرقام المتوقعة مصنوعة. جداول GLI الرسمية غير مضمّنة. لا يغادر شيء مما تكتبه هذا الجهاز.",
+      cPerform: "أداء الاختبار", cPerformS: "الاستطبابات، عبارات التدريب، تمرين الشموع، وبروتوكول السالبوتامول.",
+      cQuality: "الجودة واصطياد الخطأ", cQualityS: "مقبولية ATS/ERS ٢٠١٩، التكرارية، والدرجات A–F.",
+      cLoops: "حلقات الجريان-الحجم", cLoopsS: "طبيعي، مقعّر، ضيق، طريق علوي، وجهد ضعيف — تُرسم مباشرة.",
+      cRead: "التفسير والحالات", cReadS: "الحد الأدنى مقابل ٠٫٧٠، الشدة، قواعد الموسّع، و ١٦ حالة خيالية.",
+      cQuiz: "اختبار تدريب", cQuizS: "الدرجة تُحفظ على هذا الجهاز فقط.",
+      cBlow: "تمرين الشموع", cBlowS: "انفخ في الميكروفون، أو اضغط واستمر. المنحنى محاكاة.",
+      progress: "التقدم على هذا الجهاز",
+      ind: "الاستطباب", risk: "المخاطر", prep: "التجهيز", script: "العبارات", blow: "النفخ", bd: "الانعكاسية",
+      criteria: "المعايير", examples: "أمثلة", spot: "اصطياد الخطأ", grades: "الدرجات",
+      algo: "الخطوات", ruler: "٠٫٧٠ والحد الأدنى", calc: "حاسبة", cases: "الحالات",
+      start: "ابدأ", again: "من جديد", next: "التالي", back: "رجوع", check: "أظهر النتيجة",
+      speak: "انطق", speakAll: "اقرأ النص",
+      hold: "اضغط واستمر — انفخ بقوة",
+      holding: "جاري النفخ… استمر",
+      tryMic: "جرّب الميكروفون",
+      stopMic: "أوقف واحسب",
+      micBanner: "الميكروفون متوقف. عند فتح الملف من القرص (file://) تحجب أكثر المتصفحات الميكروفون لأنه ليس صفحة آمنة. استخدم الضغط المستمر. صفحة http://localhost المحلية تستطيع طلب الميكروفون؛ والمنحنى يبقى محاكاة لا قياساً حقيقياً باللتر.",
+      micFail: "الميكروفون مرفوض أو غير موجود. الضغط المستمر يشغّل التمرين.",
+      micOn: "الميكروفون يستمع. انفخ بثبات — هو يلتقط الجهد لا اللترات.",
+      noVoice: "لا يوجد صوت نطق على هذا الجهاز. اقرأ السطر الكبير بصوتك.",
+      noArVoice: "لا يوجد صوت عربي مثبت. السطر العربي يبقى على الشاشة.",
+      predNote: "القيم المتوقعة تقريب أصلي للبالغين (١٨–٩٠ سنة، بلا حد عرق). ليست GLI-2012 ولا GLI Global. للتعليم فقط.",
+      all: "الكل",
+      pre: "قبل البخاخ", post: "بعد البخاخ", both: "الاثنان",
+      acceptable: "نفخة مقبولة",
+      notAccept: "لا تفسّر هذه النفخة",
+      saved: "حُفظ على هذا الجهاز",
+      yourScore: "الدرجة",
+      best: "الأفضل",
+      emptyQuiz: "أجب عن حالة أو اختبار فتظهر الدرجة هنا.",
+      age: "العمر (سنوات)", sex: "الجنس", height: "الطول (سم)",
+      male: "ذكر", female: "أنثى",
+      outOfRange: "هذا النموذج التعليمي للبالغين من حوالي ١٨ إلى ٩٠ سنة وطول ١٤٠–٢١٠ سم. ما خرج عن ذلك يُثبَّت ولا يُستخدم سريرياً.",
+      fev1gt: "FEV1 أكبر من FVC. راجع الأرقام.",
+      severity: "شدة FEV1 (درجة z)",
+      gold: "درجة GOLD إذا كانت النسبة < ٠٫٧٠",
+      none: "لا ينطبق",
+      plateauYes: "هضبة: نعم", plateauNo: "هضبة: لا",
+      coach6: "هدف التدريب ما زال ≥ ٦ ثوانٍ حتى لا تُقطع نفخة بطيئة باكراً.",
+      filter: "تصفية",
+      qOf: "سؤال",
+      correctN: "الصحيح",
+      roundDone: "انتهت الجولة",
+      spotIntro: "سمِّ مشكلة الجودة. نفخة مقعّرة واحدة مقبولة — الشذوذ ليس نفسه الاختبار الرديء.",
+      gradeIntro: "درجات ATS/ERS ٢٠١٩ لكل من FEV1 و FVC. هنا الفجوة واحدة للرقمين.",
+      diff: "الفرق بين أفضل محاولتين مقبولتين",
+      acc: "نفخات مقبولة",
+      usable: "صالحة لكن غير مقبولة",
+      answer: "الإجابة",
+      why: "السبب",
+      refs: "المراجع",
+      sources: "المصادر والرخص وما أُعيد استخدامه",
+      algoLead: "الجودة أولاً. ثم النسبة، ثم الحجم، ثم البخاخ، ثم ما لا يراه قياس التنفس.",
+      rulerLead: "حرّك العمر. العلامة الكهرمانية ٠٫٧٠. العلامة الفيروزية الحد الأدنى للنسبة في هذا النموذج.",
+      calcLead: "أدخل نفخة. تضيء الخطوات من هذه الأرقام التعليمية فقط.",
+      loopLead: "أنماط مع منزلق شدة. الحلقة المتقطعة هي النفخة المتوقعة التعليمية.",
+      severityL: "الشدة",
+      more: "مختبر الشكل",
+      ethNote: "يُدوَّن الأصل كما قد يكتبه عيادة في المدينة. هذا النموذج لا يطبّق معاملاً عرقياً — لا معادلة سعودية في GLI-2012، والجداول الرسمية ليست في هذا الملف.",
+      empey: "مشعر إمبي (قرينة فقط)",
+      nextTest: "ما لا يكمله قياس التنفس"
+    }
+  };
+
+  var FLAG = {
+    hesitant: { en: "hesitant start (high BEV)", ar: "بداية مترددة (حجم استقراء مرتفع)" },
+    cough: { en: "cough in the first second", ar: "سعال في الثانية الأولى" },
+    glottis: { en: "glottic closure", ar: "إغلاق المزمار" },
+    leak: { en: "leak", ar: "تسريب" },
+    early: { en: "no plateau / early stop", ar: "لا هضبة / توقف مبكر" },
+    submax: { en: "submaximal effort", ar: "جهد دون الأقصى" },
+    ok: { en: "Acceptable — no quality error", ar: "مقبول — لا خطأ جودة" }
+  };
+
+  var PAT = {
+    normal: { en: "Normal spirometry", ar: "قياس طبيعي" },
+    obstruction: { en: "Airflow obstruction", ar: "انسداد جريان" },
+    mixed: { en: "Obstruction with a low FVC (gas trapping or mixed — need TLC)", ar: "انسداد مع FVC منخفض (احتباس أو مختلط — نحتاج TLC)" },
+    "possible-restriction": { en: "Possible restriction or PRISm — confirm with TLC", ar: "تقييد محتمل أو PRISm — يُؤكد بـ TLC" },
+    prism: { en: "PRISm (preserved ratio, low FEV1)", ar: "PRISm (نسبة محفوظة و FEV1 منخفض)" },
+    "poor-quality": { en: "Uninterpretable — poor-quality blow", ar: "غير قابل للتفسير — نفخة رديئة الجودة" }
+  };
+
+  var SEV = {
+    preserved: { en: "FEV1 within the normal z range", ar: "FEV1 ضمن مدى z الطبيعي" },
+    mild: { en: "Mild (z −1.65 to −2.5)", ar: "خفيف (z من −١٫٦٥ إلى −٢٫٥)" },
+    moderate: { en: "Moderate (z −2.5 to −4)", ar: "متوسط (z من −٢٫٥ إلى −٤)" },
+    severe: { en: "Severe (z below −4)", ar: "شديد (z تحت −٤)" },
+    unknown: { en: "—", ar: "—" }
+  };
+
+  function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
+  function L(o) { return !o ? "" : (o[state.lang] || o.en || ""); }
+
+  var PHRASES = [
+    { en: "Sit up tall. Feet flat on the floor.", ar: "اجلس مستقيماً. قدماك ثابتتان على الأرض." },
+    { en: "Nose clip on. Seal your lips tight around the mouthpiece.", ar: "ضع مشبك الأنف. أطبق شفتيك بإحكام حول المبسم." },
+    { en: "Breathe in until you are completely full — more — more.", ar: "خذ شهيقاً حتى الامتلاء التام — استمر — استمر." },
+    { en: "BLAST the air out, hard and fast, right now.", ar: "انفخ الهواء دفعة واحدة، بقوة وسرعة، الآن." },
+    { en: "Keep going. Do not stop. Squeeze every last drop.", ar: "استمر. لا تتوقف. أفرغ آخر قطرة." },
+    { en: "Keep blowing. Aim for at least six seconds.", ar: "واصل النفخ. استهدف ست ثوانٍ على الأقل." },
+    { en: "Now breathe in again, fast and full.", ar: "والآن خذ شهيقاً من جديد، سريعاً وكاملاً." }
+  ];
+
+  var SPOTS = [
+    { answer: "ok", spec: { fvc: 4.5, pef: 9, shape: 0.85, peakFrac: 0.12, rise: 0.48, pif: 6.2 } },
+    { answer: "hesitant", spec: { fvc: 4.5, pef: 8.2, shape: 0.9, peakFrac: 0.24, rise: 3.3, pif: 5.5 } },
+    { answer: "cough", spec: { fvc: 4.5, pef: 8.8, shape: 0.9, peakFrac: 0.12, rise: 0.5, cough: { t: 0.42, w: 0.08 }, pif: 6 } },
+    { answer: "early", spec: { fvc: 4.8, pef: 8.5, shape: 0.9, peakFrac: 0.13, rise: 0.5, stopAt: 1.55, pif: 6 } },
+    { answer: "glottis", spec: { fvc: 4.6, pef: 8.4, shape: 0.9, peakFrac: 0.12, rise: 0.5, glottisFrac: 0.42, pif: 6 } },
+    { answer: "leak", spec: { fvc: 4.5, pef: 8.6, shape: 0.9, peakFrac: 0.12, rise: 0.5, leak: 0.55, pif: 6 } },
+    { answer: "submax", spec: { fvc: 4.3, pef: 3.1, shape: 0.9, peakFrac: 0.13, rise: 0.5, submax: true, pif: 2.8 } },
+    { answer: "ok", trick: "scoop", spec: { fvc: 4.0, pef: 6.4, shape: 2.6, peakFrac: 0.09, rise: 0.5, pif: 5 } }
+  ];
+
+  var GRADES = [
+    { acc: 3, diff: 0.09, usable: 3, answer: "A" },
+    { acc: 2, diff: 0.12, usable: 2, answer: "B" },
+    { acc: 3, diff: 0.18, usable: 3, answer: "C" },
+    { acc: 2, diff: 0.23, usable: 2, answer: "D" },
+    { acc: 2, diff: 0.32, usable: 2, answer: "E" },
+    { acc: 1, diff: 0, usable: 1, answer: "E" },
+    { acc: 0, diff: 0, usable: 1, answer: "U" },
+    { acc: 0, diff: 0, usable: 0, answer: "F" }
+  ];
+
+  var QUIZ = [
+    { q: { en: "For a reversibility test, what do you give, and when do you repeat?", ar: "لاختبار الانعكاسية، ماذا تعطي ومتى تعيد القياس؟" },
+      options: [
+        { en: "Salbutamol 400 mcg by spacer, repeat at 10–15 minutes", ar: "سالبوتامول ٤٠٠ مكغ عبر الحاجز، والإعادة بعد ١٠–١٥ دقيقة" },
+        { en: "Salbutamol 100 mcg, repeat at 2 minutes", ar: "سالبوتامول ١٠٠ مكغ، والإعادة بعد دقيقتين" },
+        { en: "Oral prednisolone, repeat the same hour", ar: "بريدنيزولون فموي، والإعادة في الساعة نفسها" },
+        { en: "Oxygen 2 L, no repeat", ar: "أكسجين ٢ لتر بلا إعادة" }
+      ], correct: 0,
+      why: { en: "The usual adult reversibility dose is salbutamol 400 mcg (four puffs of 100 mcg) through a spacer, then spirometry at 10–15 minutes.", ar: "جرعة الانعكاسية المعتادة للبالغ سالبوتامول ٤٠٠ مكغ (أربع بخات من ١٠٠ مكغ) عبر حاجز، ثم القياس بعد ١٠–١٥ دقيقة." } },
+    { q: { en: "When is the back-extrapolated volume (BEV) too big? (ATS/ERS 2019)", ar: "متى يكون حجم الاستقراء الخلفي كبيراً جداً؟ (ATS/ERS ٢٠١٩)" },
+      options: [
+        { en: "Above the greater of 5% of FVC or 0.100 L", ar: "أعلى من الأكبر بين ٥٪ من FVC أو ٠٫١٠٠ ل" },
+        { en: "Any BEV over 20 mL", ar: "أي حجم فوق ٢٠ مل" },
+        { en: "Only if the patient coughs", ar: "فقط إذا سعل المريض" },
+        { en: "BEV is no longer used", ar: "لم يعد حجم الاستقراء مستخدماً" }
+      ], correct: 0,
+      why: { en: "A hesitant start makes BEV large and can distort FEV1. The 2019 limit is the greater of 5% of FVC or 100 mL.", ar: "البداية المترددة تكبر حجم الاستقراء وقد تشوّه FEV1. حد ٢٠١٩ هو الأكبر بين ٥٪ من FVC أو ١٠٠ مل." } },
+    { q: { en: "What is an acceptable end of forced expiration in adults? (2019)", ar: "ما نهاية الزفير القسري المقبولة عند البالغ؟ (٢٠١٩)" },
+      options: [
+        { en: "A plateau (≤25 mL in the last 1 s) or an exhalation of at least 15 s. Still coach toward 6 s", ar: "هضبة (≤٢٥ مل في الثانية الأخيرة) أو زفير ١٥ ثانية على الأقل. وما زلت تدرّب نحو ٦ ثوانٍ" },
+        { en: "Stopping at exactly 1 second", ar: "التوقف عند ثانية واحدة بالضبط" },
+        { en: "Any blow longer than 2 seconds", ar: "أي نفخة أطول من ثانيتين" },
+        { en: "Three coughs", ar: "ثلاث سعالات" }
+      ], correct: 0,
+      why: { en: "The old 'must be 6 seconds' rule is no longer the acceptability criterion. Six seconds remains the coaching target so you do not cut off a slow emptier. The criterion is a plateau or ≥15 s.", ar: "قاعدة «يجب أن تكون ٦ ثوانٍ» لم تعد معيار المقبولية. ست ثوانٍ تبقى هدف التدريب حتى لا تقطع مَن يفرغ ببطء. المعيار هضبة أو ≥١٥ ثانية." } },
+    { q: { en: "Repeatability of FVC and of FEV1 in adults is within:", ar: "تكرارية FVC و FEV1 عند البالغ ضمن:" },
+      options: [
+        { en: "150 mL between the two largest acceptable values", ar: "١٥٠ مل بين أكبر قيمتين مقبولتين" },
+        { en: "500 mL", ar: "٥٠٠ مل" },
+        { en: "10 mL", ar: "١٠ مل" },
+        { en: "It is not required", ar: "ليست مطلوبة" }
+      ], correct: 0,
+      why: { en: "For patients older than 6 years the 2019 repeatability target is ≤0.150 L. Grades then fall off at 200 mL and 250 mL.", ar: "لمن هم أكبر من ٦ سنوات هدف التكرارية في ٢٠١٩ هو ≤٠٫١٥٠ ل. ثم تنزل الدرجات عند ٢٠٠ مل و ٢٥٠ مل." } },
+    { q: { en: "Grade A for FEV1 or for FVC means:", ar: "الدرجة A لـ FEV1 أو لـ FVC تعني:" },
+      options: [
+        { en: "At least 3 acceptable blows, and the two best within 150 mL", ar: "ثلاث نفخات مقبولة على الأقل، وأفضل اثنتين ضمن ١٥٠ مل" },
+        { en: "One beautiful blow", ar: "نفخة جميلة واحدة" },
+        { en: "Any three blows, even if they differ by a litre", ar: "أي ثلاث نفخات حتى لو اختلفت بلتر" },
+        { en: "A normal FEV1/FVC", ar: "نسبة FEV1/FVC طبيعية" }
+      ], correct: 0,
+      why: { en: "Grade is about quality, not about whether the patient has disease. A scooped tracing can still be grade A.", ar: "الدرجة عن الجودة لا عن وجود المرض. الرسم المقعّر قد يكون درجة A." } },
+    { q: { en: "A cough in the first second does what?", ar: "ماذا يفعل السعال في الثانية الأولى؟" },
+      options: [
+        { en: "Makes FEV1 unacceptable", ar: "يجعل FEV1 غير مقبول" },
+        { en: "Only affects the inspiratory limb", ar: "يؤثر في طرف الشهيق فقط" },
+        { en: "Is required for a grade A test", ar: "مطلوب لاختبار درجة A" },
+        { en: "Raises the LLN", ar: "يرفع الحد الأدنى" }
+      ], correct: 0,
+      why: { en: "FEV1 is the volume of that first second. A cough inside it breaks the number. A cough after the first second may still leave FEV1 usable.", ar: "FEV1 هو حجم تلك الثانية الأولى. السعال داخلها يكسر الرقم. السعال بعد الثانية الأولى قد يبقي FEV1 صالحاً." } },
+    { q: { en: "A scooped expiratory limb, with a low ratio, is the picture of:", ar: "طرف زفيري مقعّر مع نسبة منخفضة هو صورة:" },
+      options: [
+        { en: "Airflow obstruction", ar: "انسداد الجريان" },
+        { en: "Pure restriction", ar: "تقييد صرف" },
+        { en: "A normal young adult", ar: "بالغ شاب طبيعي" },
+        { en: "Only a leak", ar: "تسريب فقط" }
+      ], correct: 0,
+      why: { en: "Obstruction dumps flow early, so the limb caves in. Confirm with FEV1/FVC against the LLN, and do not skip the quality check.", ar: "الانسداد يُسقط الجريان باكراً فيتقعّر الطرف. أكّد بـ FEV1/FVC مقابل الحد الأدنى، ولا تتجاوز فحص الجودة." } },
+    { q: { en: "A narrow tall loop and a high ratio mean:", ar: "حلقة ضيقة مرتفعة ونسبة عالية تعني:" },
+      options: [
+        { en: "Possible restriction — spirometry cannot prove it without TLC", ar: "تقييداً محتملاً — القياس لا يثبته بلا TLC" },
+        { en: "GOLD 4 COPD for certain", ar: "GOLD ٤ مؤكداً" },
+        { en: "Fixed upper-airway obstruction", ar: "انسداد طريق علوي ثابت" },
+        { en: "An excellent athlete only", ar: "رياضياً ممتازاً فقط" }
+      ], correct: 0,
+      why: { en: "Small volume, preserved ratio: think restriction, poor effort, or PRISm. TLC separates them. DLCO helps if interstitial disease is likely.", ar: "حجم صغير ونسبة محفوظة: فكّر في التقييد أو الجهد الضعيف أو PRISm. TLC يفرّق بينها. DLCO يفيد إذا رجح مرض النسيج." } },
+    { q: { en: "Both the expiratory and the inspiratory limbs are flat. Pattern?", ar: "طرف الزفير وطرف الشهيق كلاهما مسطح. النمط؟" },
+      options: [
+        { en: "Fixed upper-airway obstruction", ar: "انسداد ثابت في الطريق العلوي" },
+        { en: "Variable extrathoracic obstruction", ar: "انسداد خارج الصدر متغير" },
+        { en: "Isolated emphysema scoop", ar: "تقعّر نفاخ معزول" },
+        { en: "Normal", ar: "طبيعي" }
+      ], correct: 0,
+      why: { en: "A fixed central narrowing limits flow both ways (a box). Variable extrathoracic obstruction flattens inspiration only. Variable intrathoracic obstruction flattens expiration.", ar: "التضيق المركزي الثابت يحد الجريان في الاتجاهين (صندوق). الانسداد خارج الصدر المتغير يسطّح الشهيق فقط. الانسداد داخل الصدر المتغير يسطّح الزفير." } },
+    { q: { en: "ATS/ERS 2022 calls a bronchodilator response significant when:", ar: "تعدّ ATS/ERS ٢٠٢٢ استجابة الموسّع مهمة عندما:" },
+      options: [
+        { en: "FEV1 or FVC rises by more than 10% of the predicted value", ar: "يرتفع FEV1 أو FVC بأكثر من ١٠٪ من القيمة المتوقعة" },
+        { en: "PEF rises by 5 L/min", ar: "يرتفع PEF بمقدار ٥ لتر/دقيقة" },
+        { en: "The patient feels better only", ar: "يشعر المريض بتحسن فقط" },
+        { en: "FEV1 falls", ar: "ينخفض FEV1" }
+      ], correct: 0,
+      why: { en: "The older rule, still seen on reports, is ≥12% and ≥200 mL from baseline. The two rules disagree most when predicted FEV1 is very large or very small.", ar: "القاعدة الأقدم، وما زالت على التقارير، هي ≥١٢٪ و ≥٢٠٠ مل من الأساس. القاعدتان تختلفان أكثر عندما يكون FEV1 المتوقع كبيراً جداً أو صغيراً جداً." } },
+    { q: { en: "Where does the fixed ratio 0.70 go wrong?", ar: "أين تخطئ النسبة الثابتة ٠٫٧٠؟" },
+      options: [
+        { en: "It under-calls obstruction in the young and over-calls it in the elderly", ar: "تقلل تشخيص الانسداد عند الشباب وتفرط فيه عند المسنين" },
+        { en: "It is identical to the LLN at every age", ar: "تطابق الحد الأدنى في كل عمر" },
+        { en: "It only fails in children under 6", ar: "تفشل فقط تحت سن ٦" },
+        { en: "It is the ATS/ERS 2022 definition", ar: "هي تعريف ATS/ERS ٢٠٢٢" }
+      ], correct: 0,
+      why: { en: "The LLN of FEV1/FVC falls with age. GOLD keeps 0.70 as a practical cutoff. Say which rule you used, especially in a never-smoking older adult and in a wheezy 20-year-old.", ar: "الحد الأدنى لـ FEV1/FVC ينخفض مع العمر. GOLD يُبقي ٠٫٧٠ حداً عملياً. اذكر القاعدة، خاصة عند مسن لم يدخن وعند شاب أزيزه في العشرين." } },
+    { q: { en: "PRISm means:", ar: "PRISm تعني:" },
+      options: [
+        { en: "Preserved ratio, impaired FEV1. It is not proven restriction and not COPD by ratio", ar: "نسبة محفوظة و FEV1 منخفض. ليست تقييداً مؤكداً ولا دااءً انسدادياً بالنسبة" },
+        { en: "FEV1/FVC below 0.50", ar: "FEV1/FVC تحت ٠٫٥٠" },
+        { en: "A normal test in an athlete", ar: "اختبار طبيعي عند رياضي" },
+        { en: "A grade F session", ar: "جلسة درجة F" }
+      ], correct: 0,
+      why: { en: "Order lung volumes. TLC is often normal in PRISm (obesity, former smokers) and low in true restriction. DLCO if the story suggests interstitial or vascular disease.", ar: "اطلب حجوم الرئة. TLC كثيراً ما يكون طبيعياً في PRISm (سمنة، مدخنون سابقون) ومنخفضاً في التقييد الحقيقي. DLCO إذا أوحت القصة بمرض نسيج أو أوعية." } },
+    { q: { en: "A two-second blow with a low peak and no plateau is reported as restriction. You:", ar: "نفخة ثانيتين بذروة منخفضة وبلا هضبة كُتبت تقييداً. أنت:" },
+      options: [
+        { en: "Reject the interpretation and repeat after coaching", ar: "ترفض التفسير وتعيد بعد التدريب" },
+        { en: "Agree, and book a lung transplant discussion", ar: "توافق وتحجز نقاش زراعة" },
+        { en: "Call it GOLD 4", ar: "تسميه GOLD ٤" },
+        { en: "Ignore it because pre-op tests do not matter", ar: "تتجاهله لأن فحوص ما قبل العملية لا تهم" }
+      ], correct: 0,
+      why: { en: "Poor effort and early termination cut FVC and can imitate restriction. Quality before pattern. Always.", ar: "الجهد الضعيف والتوقف المبكر يقطعان FVC وقد يقلّدان التقييد. الجودة قبل النمط. دائماً." } },
+    { q: { en: "When do you move beyond spirometry to full PFTs and DLCO?", ar: "متى تتجاوز قياس التنفس إلى وظائف كاملة و DLCO؟" },
+      options: [
+        { en: "Possible restriction, obstruction with a low FVC, PRISm, or dyspnoea that spirometry does not explain", ar: "تقييد محتمل، أو انسداد مع FVC منخفض، أو PRISm، أو ضيق لا يفسره القياس" },
+        { en: "Never in family medicine", ar: "أبداً في طب الأسرة" },
+        { en: "Only if the patient is a child", ar: "فقط إذا كان المريض طفلاً" },
+        { en: "Only to confirm a normal test", ar: "فقط لتأكيد اختبار طبيعي" }
+      ], correct: 0,
+      why: { en: "Spirometry does not measure TLC or gas transfer. Those are the tests when the pattern is incomplete or the story is interstitial, vascular, or still unexplained.", ar: "قياس التنفس لا يقيس TLC ولا نقل الغاز. تلك هي الفحوص عندما يكون النمط ناقصاً أو القصة نسيجية أو وعائية أو ما زالت بلا تفسير." } }
+  ];
+
+  var SOURCES = [
+    { name: "GLI-2012 equations and lookup tables (Quanjer 2012; ERS GLI tools)", lic: "CC BY-NC (ERS: research, education and training; not commercial use without permission)", commercial: "No", used: "Not embedded. The LMS idea and the −1.645 LLN are described in our own words. Predicted numbers are an original adult approximation." },
+    { name: "GLI Global 2022 (Bowerman 2023)", lic: "ERS states GLI software/equations are CC BY-NC", commercial: "No", used: "Not reused. Cited as the race-neutral standard this file does not calculate." },
+    { name: "rspiro (Theodore Lytras)", lic: "GPL-2.0-or-later", commercial: "Yes, copyleft", used: "Not reused. It also redistributes GLI tables." },
+    { name: "pft R package (Pat Johnson and colleagues)", lic: "MIT for the package code", commercial: "Yes for the MIT code", used: "Not reused. The bundled GLI splines are CC BY-NC data." },
+    { name: "PySpiro (OnlineArts)", lic: "MIT", commercial: "Yes for the code", used: "Not reused. Coefficient tables include GLI." },
+    { name: "@automate-medical/gli2012", lic: "MIT", commercial: "Yes for the code", used: "Not reused. The numeric GLI coefficients are CC BY-NC data." },
+    { name: "spiref (kennethverstraete)", lic: "MIT", commercial: "Yes for the code", used: "Not reused. Implements GLI-2012 and NHANES III." },
+    { name: "pft-interpreter (henriquepuls)", lic: "No licence file — all rights reserved", commercial: "No", used: "Not reused. Read only as a public description of the ATS/ERS 2022 steps." },
+    { name: "HarvardSpirometer (Kittipos Sirivongrungson)", lic: "MIT", commercial: "Yes", used: "Not reused. It draws a resting Harvard kymograph (tidal volume), not a forced blow." },
+    { name: "open-vent-sim (Federico Lorenzo Barra)", lic: "MIT", commercial: "Yes", used: "Not reused. Ventilator pressure–volume loops, different physiology." },
+    { name: "ScienceQuest spirometry simulator", lic: "All rights reserved (site terms)", commercial: "No", used: "Not reused." },
+    { name: "anyplot.ai flow-volume sketch", lic: "No clear licence on the page", commercial: "Unknown", used: "Not copied. Our curve math is original." },
+    { name: "Contec SP10 SDK showcase", lic: "Proprietary / paid, no source in the repo", commercial: "No", used: "Not reused." },
+    { name: "POCUS Simulator (Dr Zeyad Halawani)", lic: "His own teaching site", commercial: "n/a", used: "Visual tone only: navy, teal, amber, large tabs, an educational banner. No code, images, or text copied." },
+    { name: "ATS/ERS 2019, ATS/ERS 2022, GOLD 2024/2025, GINA", lic: "Society and journal publications", commercial: "n/a — citation", used: "Criteria paraphrased for teaching. Not a verbatim reproduction of the statements." }
+  ];
+
+  var state = load();
+  var view = "home";
+  var sub = { perform: "ind", quality: "criteria", loops: "gallery", interpret: "algo" };
+  var caseId = null;
+  var casePhase = "pre";
+  var caseFilter = "all";
+  var picks = {};
+  var spot = null;
+  var quizRun = null;
+  var gradeRun = { i: 0, score: 0, picked: null, done: false };
+  var phraseI = 0;
+  var voiceNote = "";
+  var calc = { age: 40, sex: "M", height: 175, fev1: 2.5, fvc: 4.2, pfev: "", pfvc: "" };
+  var ruler = { age: 40, sex: "M", height: 170 };
+  var loop = { id: "obstruct", sev: 55, age: 45, sex: "M", height: 172 };
+  var game = {
+    mode: "blast", running: false, holding: false, curveT: 0, sustain: 0,
+    last: 0, raf: 0, usingMic: false, mic: null, micMsg: "", result: null, built: null, person: null
+  };
+
+  function load() {
+    var base = { lang: "en", large: false, cases: {}, quizBest: 0, quizLast: 0, quizN: 0, spotBest: 0, spotLast: 0, blows: 0, blowBest: 0 };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      var o = JSON.parse(raw);
+      for (var k in base) if (o[k] == null) o[k] = base[k];
+      return o;
+    } catch (e) { return base; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function fmt(n, d) { return isFinite(n) ? n.toFixed(d) : "—"; }
+  function pct(n) { return isFinite(n) ? Math.round(n) + "%" : "—"; }
+
+  function applyChrome() {
+    document.documentElement.lang = state.lang === "ar" ? "ar" : "en";
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.classList.toggle("large", !!state.large);
+  }
+
+  function realizeSpec(tgt, pred) {
+    var partial = {
+      fvc: pred.fvc.M * (tgt.fvcFrac == null ? 1 : tgt.fvcFrac),
+      shape: tgt.shape, peakFrac: tgt.peakFrac, rise: tgt.rise,
+      expCap: tgt.expCap, inspCap: tgt.inspCap, stopAt: tgt.stopAt,
+      cough: tgt.cough, glottisFrac: tgt.glottisFrac, leak: tgt.leak,
+      submax: tgt.submax, pif: tgt.pif, pifFactor: tgt.pifFactor, fetMax: tgt.fetMax
+    };
+    var spec = tgt.absolute ? partial : P.matchFev1(partial, pred.fev1.M * tgt.fev1Frac);
+    if (tgt.absolute) {
+      spec.pef = tgt.pef;
+      if (spec.pif == null) spec.pif = (spec.pef || 1) * (tgt.pifFactor || 0.72);
+    }
+    if (tgt.inspCap) spec.inspCap = tgt.inspCap;
+    if (tgt.expCap) spec.expCap = tgt.expCap;
+    var tr = P.simulate(spec);
+    return { spec: spec, tr: tr, m: P.measure(tr), a: P.assess(tr) };
+  }
+  function realize(c) {
+    var pred = P.predict(c.person);
+    var pre = realizeSpec(c.pre, pred);
+    var post = c.post ? realizeSpec(c.post, pred) : null;
+    var info = P.interpret(c.person, pre.m, post && post.m);
+    return { pred: pred, pre: pre, post: post, info: info };
+  }
+  var cache = {};
+  function packed(c) {
+    if (!cache[c.id]) cache[c.id] = realize(c);
+    return cache[c.id];
+  }
+
+  function traceOf(spec) {
+    var tr = P.simulate(spec);
+    return { spec: spec, tr: tr, m: P.measure(tr), a: P.assess(tr) };
+  }
+
+  function fit(cv) {
+    var r = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth || 340;
+    var h = cv.clientHeight || 250;
+    var W = Math.round(w * r), H = Math.round(h * r);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function layerExtent(tr) {
+    var vmax = 0.5, fmax = 1;
+    var pts = tr.exp || [];
+    for (var i = 0; i < pts.length; i++) {
+      vmax = Math.max(vmax, pts[i].shown);
+      fmax = Math.max(fmax, pts[i].f);
+    }
+    var insp = tr.insp || [];
+    for (var j = 0; j < insp.length; j++) fmax = Math.max(fmax, Math.abs(insp[j].f));
+    return { vmax: vmax, fmax: fmax };
+  }
+
+  function drawFV(cv, layers) {
+    if (!cv) return;
+    var box = fit(cv);
+    var ctx = box.ctx, w = box.w, h = box.h;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    var vmax = 1, fmax = 2;
+    layers.forEach(function (Lyr) {
+      if (!Lyr || !Lyr.tr) return;
+      var e = layerExtent(Lyr.tr);
+      vmax = Math.max(vmax, e.vmax);
+      fmax = Math.max(fmax, e.fmax);
+    });
+    vmax = Math.ceil(vmax);
+    fmax = Math.ceil(fmax * 2) / 2;
+    if (fmax < 2) fmax = 2;
+    var pad = { l: 48, r: 14, t: 18, b: 36 };
+    var W = Math.max(10, w - pad.l - pad.r);
+    var H = Math.max(10, h - pad.t - pad.b);
+    var s = Math.min(W / vmax, H / fmax);
+    var plotH = fmax * s;
+    var y0 = pad.t + (H - plotH) / 2 + (fmax * s) / 2;
+    var x0 = pad.l + Math.max(0, (W - vmax * s) / 2);
+    function X(v) { return x0 + v * s; }
+    function Y(f) { return y0 - f * (s / 2); }
+    ctx.save();
+    ctx.strokeStyle = "#174a73";
+    ctx.fillStyle = "#c5dde8";
+    ctx.lineWidth = 1;
+    ctx.font = "14px sans-serif";
+    ctx.beginPath();
+    ctx.moveTo(X(0), Y(fmax)); ctx.lineTo(X(0), Y(-fmax));
+    ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(vmax), Y(0));
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillText("Volume (L)", x0 + (vmax * s) / 2, h - 10);
+    ctx.save();
+    ctx.translate(16, y0);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Flow (L/s)", 0, 0);
+    ctx.restore();
+    ctx.textAlign = "right";
+    for (var g = 1; g <= vmax; g++) {
+      ctx.strokeStyle = "rgba(23,74,115,0.45)";
+      ctx.beginPath(); ctx.moveTo(X(g), Y(fmax)); ctx.lineTo(X(g), Y(-fmax)); ctx.stroke();
+      ctx.fillStyle = "#c5dde8";
+      ctx.textAlign = "center";
+      ctx.fillText(String(g), X(g), Y(0) + 16);
+    }
+    layers.forEach(function (Lyr) {
+      if (!Lyr || !Lyr.tr) return;
+      ctx.beginPath();
+      ctx.strokeStyle = Lyr.color;
+      ctx.lineWidth = Lyr.width || 2.4;
+      ctx.setLineDash(Lyr.dash ? [7, 5] : []);
+      var exp = Lyr.tr.exp || [];
+      var started = false;
+      for (var i = 0; i < exp.length; i++) {
+        var p = exp[i];
+        if (!started) { ctx.moveTo(X(p.shown), Y(p.f)); started = true; }
+        else ctx.lineTo(X(p.shown), Y(p.f));
+      }
+      var insp = Lyr.tr.insp || [];
+      for (var k = 0; k < insp.length; k++) ctx.lineTo(X(insp[k].v), Y(insp[k].f));
+      if (started) ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawVT(cv, layers) {
+    if (!cv) return;
+    var box = fit(cv);
+    var ctx = box.ctx, w = box.w, h = box.h;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    var tmax = 6, vmax = 1;
+    layers.forEach(function (Lyr) {
+      if (!Lyr || !Lyr.tr) return;
+      var exp = Lyr.tr.exp || [];
+      if (exp.length) tmax = Math.max(tmax, exp[exp.length - 1].t);
+      var e = layerExtent(Lyr.tr);
+      vmax = Math.max(vmax, e.vmax);
+    });
+    tmax = Math.min(16, Math.ceil(tmax));
+    vmax = Math.ceil(vmax);
+    var pad = { l: 48, r: 12, t: 16, b: 36 };
+    var W = w - pad.l - pad.r, H = h - pad.t - pad.b;
+    function X(t0) { return pad.l + (t0 / tmax) * W; }
+    function Y(v) { return pad.t + H - (v / vmax) * H; }
+    ctx.strokeStyle = "#174a73";
+    ctx.fillStyle = "#c5dde8";
+    ctx.font = "14px sans-serif";
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + H); ctx.lineTo(pad.l + W, pad.t + H);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(244,201,119,0.8)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(1), pad.t); ctx.lineTo(X(1), pad.t + H); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillText("1 s", X(1) + 4, pad.t + 14);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#c5dde8";
+    ctx.fillText("Time (s)", pad.l + W / 2, h - 8);
+    ctx.textAlign = "right";
+    ctx.fillText("L", pad.l - 6, pad.t + 12);
+    layers.forEach(function (Lyr) {
+      if (!Lyr || !Lyr.tr) return;
+      ctx.beginPath();
+      ctx.strokeStyle = Lyr.color;
+      ctx.lineWidth = Lyr.width || 2.4;
+      ctx.setLineDash(Lyr.dash ? [7, 5] : []);
+      var exp = Lyr.tr.exp || [];
+      for (var i = 0; i < exp.length; i++) {
+        var p = exp[i];
+        if (i === 0) ctx.moveTo(X(p.t), Y(p.shown));
+        else ctx.lineTo(X(p.t), Y(p.shown));
+      }
+      ctx.stroke();
+    });
+  }
+
+  function screen(id, label) {
+    return '<div class="screenwrap" dir="ltr"><canvas id="' + id + '" aria-label="' + esc(label) + '"></canvas><div class="simtag">SIMULATED</div></div>';
+  }
+
+  function metric(name, value, subl) {
+    return '<div class="metric"><b>' + esc(name) + '</b><strong>' + esc(value) + '</strong><div><em>' + esc(subl) + '</em></div></div>';
+  }
+
+  function metricsHTML(m, info) {
+    var zF = info ? fmt(info.zFev, 2) : "";
+    var zV = info ? fmt(info.zFvc, 2) : "";
+    var zR = info ? fmt(info.zRatio, 2) : "";
+    return '<div class="metrics">' +
+      metric("FEV1", fmt(m.fev1, 2) + " L", info ? pct(info.pctFev) + " · z " + zF + " · LLN " + fmt(info.pred.fev1.lln, 2) : "") +
+      metric("FVC", fmt(m.fvc, 2) + " L", info ? pct(info.pctFvc) + " · z " + zV + " · LLN " + fmt(info.pred.fvc.lln, 2) : "") +
+      metric("FEV1/FVC", fmt(m.ratio, 2), info ? "LLN " + fmt(info.pred.ratio.lln, 2) + " · z " + zR : "") +
+      metric("PEF", fmt(m.pef, 2) + " L/s", "FET " + fmt(m.fet, 1) + " s") +
+      metric("FEF25–75", fmt(m.fef2575, 2) + " L/s", m.plateau ? t("plateauYes") : t("plateauNo")) +
+      metric("BEV", fmt(m.bev, 3) + " L", "limit " + fmt(m.bevLimit, 3)) +
+      metric("PIF", fmt(m.pif, 2) + " L/s", "t to PEF " + fmt(m.peakT, 2) + " s") +
+      (m.pef > 0.2 ? metric(t("empey"), fmt((m.fev1 * 1000) / (m.pef * 60), 1), ">10 suggests central narrowing") : "") +
+      "</div>";
+  }
+
+  function bdHTML(info) {
+    if (!info.bd) return "";
+    var b = info.bd;
+    var en = "ΔFEV1 " + Math.round(b.dFev * 1000) + " mL (" + b.pctBaseFev.toFixed(0) + "% of baseline, " + b.pctPredFev.toFixed(0) + "% of predicted). ΔFVC " + Math.round(b.dFvc * 1000) + " mL. ATS/ERS 2022: " + (b.atser2022 ? "significant" : "not significant") + ". Older 12% and 200 mL rule: " + (b.old2005 ? "met" : "not met") + ".";
+    var ar = "ΔFEV1 " + Math.round(b.dFev * 1000) + " مل (" + b.pctBaseFev.toFixed(0) + "٪ من الأساس، " + b.pctPredFev.toFixed(0) + "٪ من المتوقع). ΔFVC " + Math.round(b.dFvc * 1000) + " مل. معيار ٢٠٢٢: " + (b.atser2022 ? "مهم" : "غير مهم") + ". قاعدة ١٢٪ و ٢٠٠ مل: " + (b.old2005 ? "متحققة" : "غير متحققة") + ".";
+    return '<div class="banner">' + esc(state.lang === "ar" ? ar : en) + "</div>";
+  }
+
+  function qualityBanner(a) {
+    if (a.fvcAcceptable && a.fev1Acceptable) return '<div class="banner ok">' + esc(t("acceptable")) + "</div>";
+    var bits = a.flags.map(function (f) { return L(FLAG[f] || { en: f, ar: f }); });
+    return '<div class="banner bad"><b>' + esc(t("notAccept")) + "</b><div>" + esc(bits.join(" · ")) + "</div></div>";
+  }
+
+  function chips(items, current, act) {
+    return '<div class="row">' + items.map(function (it) {
+      return '<button class="chip' + (it.id === current ? " on" : "") + '" data-act="' + act + '" data-id="' + esc(it.id) + '">' + esc(L(it)) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function headerHTML() {
+    var views = [["home", "home"], ["perform", "perform"], ["quality", "quality"], ["loops", "loops"], ["interpret", "interpret"], ["quiz", "quiz"], ["credits", "credits"]];
+    return '<div class="brand"><span class="logo" aria-hidden="true"></span><div><b>' + esc(t("brand")) + '</b><small>' + esc(t("sub")) + "</small></div></div>" +
+      '<nav class="tabs" aria-label="Sections">' + views.map(function (v) {
+        return '<button class="tab' + (view === v[0] ? " on" : "") + '" data-act="go" data-view="' + v[0] + '">' + esc(t(v[1])) + "</button>";
+      }).join("") + "</nav>" +
+      '<div class="tools"><button class="tbtn' + (state.large ? " on" : "") + '" data-act="large" title="Large type">' + esc(t("large")) + '</button>' +
+      '<button class="tbtn" data-act="lang">' + (state.lang === "ar" ? "EN" : "ع") + "</button></div>";
+  }
+
+  function footHTML() {
+    return "<b>" + esc(t("discB")) + "</b> " + esc(t("disc"));
+  }
+
+  function homeHTML() {
+    var done = Object.keys(state.cases).length;
+    var prog = done + " / " + CASES.length + " " + t("cases") +
+      " · " + t("quiz") + " " + t("best") + " " + state.quizBest + "%" +
+      " · " + t("spot") + " " + state.spotBest +
+      " · " + t("blow") + " " + state.blows;
+    return '<section class="hero"><span class="badge">' + esc(t("badge")) + '</span><h1>' + esc(t("heroH")) + '</h1><p class="lead">' + esc(t("heroL")) + "</p><p>" + esc(t("predNote")) + "</p></section>" +
+      '<div class="cards">' +
+      card("perform", "ind", t("cPerform"), t("cPerformS")) +
+      card("perform", "blow", t("cBlow"), t("cBlowS")) +
+      card("quality", "spot", t("cQuality"), t("cQualityS")) +
+      card("loops", "gallery", t("cLoops"), t("cLoopsS")) +
+      card("interpret", "cases", t("cRead"), t("cReadS")) +
+      card("quiz", "", t("cQuiz"), t("cQuizS")) +
+      "</div>" +
+      '<div class="progress"><b>' + esc(t("progress")) + "</b><div>" + esc(prog) + "</div>" +
+      (done || state.quizN ? "" : "<div>" + esc(t("emptyQuiz")) + "</div>") +
+      "<div>" + esc(t("saved")) + " · localStorage</div></div>";
+  }
+  function card(v, s, title, subl) {
+    return '<button class="cardbtn" data-act="go" data-view="' + v + '" data-sub="' + esc(s) + '"><b>' + esc(title) + "</b><span>" + esc(subl) + "</span></button>";
+  }
+
+  function performHTML() {
+    var items = [
+      { id: "ind", en: t("ind"), ar: t("ind") },
+      { id: "risk", en: t("risk"), ar: t("risk") },
+      { id: "prep", en: t("prep"), ar: t("prep") },
+      { id: "script", en: t("script"), ar: t("script") },
+      { id: "blow", en: t("blow"), ar: t("blow") },
+      { id: "bd", en: t("bd"), ar: t("bd") }
+    ];
+    return "<h1>" + esc(t("cPerform")) + "</h1>" + chips(items, sub.perform, "sub") + performBody();
+  }
+
+  function block(title, html) { return '<section class="panel"><h2>' + esc(title) + "</h2>" + html + "</section>"; }
+
+  function performBody() {
+    var id = sub.perform;
+    if (id === "ind") return block(t("ind"), "<ul class='clean'>" + lis([
+      { en: "Suspected asthma or COPD, and follow-up of known obstruction.", ar: "اشتباه الربو أو الداء الانسدادي، ومتابعة انسداد معروف." },
+      { en: "Breathlessness, chronic cough, or wheeze in clinic.", ar: "ضيق النفس أو السعال المزمن أو الأزيز في العيادة." },
+      { en: "Before and after a bronchodilator, when reversibility will change the plan.", ar: "قبل الموسّع وبعده عندما تغيّر الانعكاسية الخطة." },
+      { en: "Pre-operative questions — only if the result will change management, and only if the blow is good.", ar: "أسئلة ما قبل العملية — فقط إذا غيّرت النتيجة التدبير، وفقط إذا كانت النفخة جيدة." }
+    ]) + "</ul>");
+    if (id === "risk") return block(t("risk"), "<p>" + esc(L({
+      en: "ATS/ERS 2019 does not keep a rigid 'absolute contraindication' list. The risk has to be worth the information. Pause and ask a senior, and follow hospital policy, if you see:",
+      ar: "لا تُبقي ATS/ERS ٢٠١٩ قائمة جامدة بالموانع المطلقة. يجب أن تستحق المعلومة المخاطرة. توقف واسأل الأكبر، واتبع سياسة المستشفى، إذا رأيت:"
+    })) + "</p><ul class='clean'>" + lis([
+      { en: "Myocardial infarction in the last week, unstable ischaemia, or syncope from forced blows.", ar: "احتشاء في الأسبوع الأخير، أو نقص تروية غير مستقر، أو غشي من النفخ القسري." },
+      { en: "Aneurysm, recent brain, eye, thoracic, abdominal, sinus, or middle-ear surgery, or a pneumothorax.", ar: "أم الدم، أو جراحة حديثة في الدماغ أو العين أو الصدر أو البطن أو الجيوب أو الأذن الوسطى، أو استرواح الصدر." },
+      { en: "Active haemoptysis, or an infection you could pass on in the room.", ar: "نفث دم نشط، أو عدوى قد تنتقل في الغرفة." },
+      { en: "Pregnancy is not by itself a contraindication. Late pregnancy is a reason to think, not an automatic no.", ar: "الحمل وحده ليس مانعاً. أواخر الحمل سبب للتفكير لا للرفض التلقائي." }
+    ]) + "</ul>");
+    if (id === "prep") return block(t("prep"), "<ul class='clean'>" + lis([
+      { en: "Shoes off for height. Record age, sex, and the ethnicity label your lab uses. This app does not adjust for ethnicity.", ar: "اخلع الحذاء للطول. سجّل العمر والجنس ووسم الأصل الذي يستخدمه مختبرك. هذا التطبيق لا يعدّل حسب الأصل." },
+      { en: "Sitting, feet flat, tight clothing loose, dentures in if they fit.", ar: "جلوس، القدمان ثابتتان، الملابس الضيقة مرتخية، والأطقم في مكانها إذا كانت ثابتة." },
+      { en: "No smoking in the hour before. No huge meal.", ar: "بلا تدخين في الساعة السابقة. وبلا وجبة ضخمة." },
+      { en: "If you are testing reversibility, withhold inhalers: SABA 4–6 h, SAMA 12 h, LABA 24 h, ultra-LABA 36 h, LAMA 36–48 h. Do not stop inhaled steroids for this test.", ar: "إذا كنت تختبر الانعكاسية فأوقف البخاخات: قصير المفعول بيتا ٤–٦ س، إبراتروبيوم ١٢ س، طويل المفعول بيتا ٢٤ س، فائق الطول ٣٦ س، مضاد موسكاريني مديد ٣٦–٤٨ س. لا توقف الستيرويد الاستنشاقي لهذا الاختبار." }
+    ]) + "</ul>");
+    if (id === "script") return scriptHTML();
+    if (id === "blow") return blowHTML();
+    return bdHTMLSection();
+  }
+  function lis(arr) { return arr.map(function (x) { return "<li>" + esc(L(x)) + "</li>"; }).join(""); }
+
+  function scriptHTML() {
+    var line = PHRASES[phraseI];
+    return block(t("script"), '<p class="script" id="phrase">' + esc(L(line)) + "</p>" +
+      '<div class="row"><button class="ab" data-act="phrase" data-dir="-1">←</button><button class="ab" data-act="speak">' + esc(t("speak")) + '</button><button class="ab ghost" data-act="speakall">' + esc(t("speakAll")) + '</button><button class="ab" data-act="phrase" data-dir="1">→</button></div>' +
+      (voiceNote ? '<p>' + esc(voiceNote) + "</p>" : "") +
+      "<ol class='clean'>" + PHRASES.map(function (p, i) {
+        return "<li" + (i === phraseI ? " style='color:#8CDCC8'" : "") + ">" + esc(L(p)) + "</li>";
+      }).join("") + "</ol>");
+  }
+
+  function blowHTML() {
+    ensureGame();
+    var insecure = !window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia;
+    var msg = insecure ? t("micBanner") : (game.micMsg || (game.usingMic ? t("micOn") : t("micBanner")));
+    var modes = [
+      { id: "blast", en: "Good blast", ar: "نفخة جيدة" },
+      { id: "hesitant", en: "Hesitant start", ar: "بداية مترددة" },
+      { id: "weak", en: "Weak peak", ar: "ذروة ضعيفة" },
+      { id: "cough", en: "Cough", ar: "سعال" }
+    ];
+    return block(t("cBlow"), "<p>" + esc(L({
+      en: "Eight candles. A real spirometer needs six seconds of push and a plateau. Here the curve is a simulated patient. The mic, when a browser allows it, only hears that you are blowing.",
+      ar: "ثماني شموع. جهاز التنفس الحقيقي يحتاج ست ثوانٍ من الدفع وهضبة. هنا المنحنى مريض محاكى. الميكروفون، إذا سمح المتصفح، يسمع أنك تنفخ فقط."
+    })) + "</p>" +
+      '<div class="banner">' + esc(msg) + "</div>" +
+      chips(modes, game.mode, "gmode") +
+      '<div class="candles" id="candles">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return '<div class="candle"><i></i></div>'; }).join("") + "</div>" +
+      '<div class="hud" id="hud">0.0 s · 0.00 L</div>' +
+      '<div class="row"><button class="ab hold" data-hold="1" id="holdBtn">' + esc(game.holding ? t("holding") : t("hold")) + "</button></div>" +
+      '<div class="row"><button class="ab ghost" data-act="mic">' + esc(game.usingMic ? t("stopMic") : t("tryMic")) + '</button><button class="ab ghost" data-act="resetblow">' + esc(t("again")) + "</button></div>" +
+      '<div id="gresult">' + (game.result ? game.result : "") + "</div>" +
+      '<div class="plots">' + screen("gFV", "Flow volume") + screen("gVT", "Volume time") + "</div>");
+  }
+
+  function bdHTMLSection() {
+    return block(t("bd"), "<ul class='clean'>" + lis([
+      { en: "Give salbutamol 400 mcg (4 × 100 mcg) by metered-dose inhaler and a spacer. Shake, one puff at a time, a slow full breath, and a short breath-hold.", ar: "أعط سالبوتامول ٤٠٠ مكغ (٤ × ١٠٠ مكغ) بخاخاً عيارياً مع حاجز. رجّ، بخة بخة، شهيق بطيء كامل، وحبس قصير." },
+      { en: "Repeat spirometry at 10–15 minutes. Same posture, same coaching.", ar: "أعد القياس بعد ١٠–١٥ دقيقة. الوضعية نفسها والتدريب نفسه." },
+      { en: "ATS/ERS 2022: significant if FEV1 or FVC rises by more than 10% of the person's predicted value.", ar: "ATS/ERS ٢٠٢٢: مهمة إذا ارتفع FEV1 أو FVC بأكثر من ١٠٪ من المتوقع لهذا الشخص." },
+      { en: "Older reports: significant if the rise is at least 12% and at least 200 mL from baseline. A small woman can meet 2022 and miss 200 mL. A tall man can meet 200 mL and miss 10% of predicted.", ar: "التقارير الأقدم: مهمة إذا كانت الزيادة ١٢٪ على الأقل و ٢٠٠ مل على الأقل من الأساس. امرأة صغيرة قد تحقق ٢٠٢٢ وتفوت ٢٠٠ مل. رجل طويل قد يحقق ٢٠٠ مل ويفوت ١٠٪ من المتوقع." },
+      { en: "A response supports asthma. It does not, by itself, exclude COPD, and a missing response does not exclude asthma. GINA uses the whole story.", ar: "الاستجابة تدعم الربو. لا تنفي وحدها الداء الانسدادي، وغيابها لا ينفي الربو. جينا تستخدم القصة كلها." }
+    ]) + "</ul><p><button class='ab' data-act='go' data-view='interpret' data-sub='cases'>" + esc(t("cases")) + "</button></p>");
+  }
+
+  function qualityHTML() {
+    var items = [
+      { id: "criteria", en: t("criteria"), ar: t("criteria") },
+      { id: "examples", en: t("examples"), ar: t("examples") },
+      { id: "spot", en: t("spot"), ar: t("spot") },
+      { id: "grades", en: t("grades"), ar: t("grades") }
+    ];
+    return "<h1>" + esc(t("cQuality")) + "</h1>" + chips(items, sub.quality, "sub") + qualityBody();
+  }
+  function qualityBody() {
+    if (sub.quality === "criteria") return criteriaHTML();
+    if (sub.quality === "examples") return examplesHTML();
+    if (sub.quality === "spot") return spotHTML();
+    return gradeHTML();
+  }
+  function criteriaHTML() {
+    return block(t("criteria"), "<ul class='steps'>" + [
+      { en: "Good start. BEV less than the greater of 5% of FVC or 0.100 L.", ar: "بداية جيدة. حجم الاستقراء أقل من الأكبر بين ٥٪ من FVC أو ٠٫١٠٠ ل." },
+      { en: "No cough in the first second, no extra breath, no leak, no blocked mouthpiece.", ar: "لا سعال في الثانية الأولى، ولا نفس زائد، ولا تسريب، ولا مبسم مسدود." },
+      { en: "No glottic closure. In the first second it ruins FEV1. Later it ruins FVC.", ar: "لا إغلاق للمزمار. في الثانية الأولى يفسد FEV1. بعده يفسد FVC." },
+      { en: "End of test: a plateau (volume rises ≤25 mL in the last second) or FET ≥ 15 s. Coach for ≥ 6 s anyway.", ar: "نهاية الاختبار: هضبة (ارتفاع الحجم ≤٢٥ مل في الثانية الأخيرة) أو زمن ≥ ١٥ ث. درّب على ≥ ٦ ث مع ذلك." },
+      { en: "Repeatability: the two largest acceptable FEV1 values within 150 mL, and the same for FVC.", ar: "التكرارية: أكبر قيمتين مقبولتين لـ FEV1 ضمن ١٥٠ مل، وكذلك FVC." },
+      { en: "Grades are separate for FEV1 and FVC. A: ≥3 acceptable and within 150 mL. B: 2 acceptable and within 150 mL. C: ≥2 and within 200 mL. D: ≥2 and within 250 mL. E: one acceptable, or the gap is wider than 250 mL. U: none acceptable but something usable. F: nothing usable.", ar: "الدرجات منفصلة لـ FEV1 و FVC. A: ≥٣ مقبولة وضمن ١٥٠ مل. B: اثنتان وضمن ١٥٠ مل. C: ≥٢ وضمن ٢٠٠ مل. D: ≥٢ وضمن ٢٥٠ مل. E: واحدة مقبولة، أو الفرق أوسع من ٢٥٠ مل. U: لا مقبول لكن شيء صالح. F: لا شيء صالح." }
+    ].map(function (s, i) { return "<li><span class='n'>" + (i + 1) + "</span><span>" + esc(L(s)) + "</span></li>"; }).join("") + "</ul><p>" + esc(t("coach6")) + "</p>");
+  }
+
+  var EXAMPLES = [
+    { id: "ok", title: { en: "Acceptable", ar: "مقبول" }, spec: SPOTS[0].spec },
+    { id: "hesitant", title: FLAG.hesitant, spec: SPOTS[1].spec },
+    { id: "cough", title: FLAG.cough, spec: SPOTS[2].spec },
+    { id: "early", title: FLAG.early, spec: SPOTS[3].spec },
+    { id: "glottis", title: FLAG.glottis, spec: SPOTS[4].spec },
+    { id: "leak", title: FLAG.leak, spec: SPOTS[5].spec },
+    { id: "submax", title: FLAG.submax, spec: SPOTS[6].spec },
+    { id: "scoop", title: { en: "Scooped but acceptable", ar: "مقعّر لكنه مقبول" }, spec: SPOTS[7].spec }
+  ];
+  function examplesHTML() {
+    var ex = EXAMPLES.filter(function (e) { return e.id === (state.example || "ok"); })[0] || EXAMPLES[0];
+    var built = traceOf(ex.spec);
+    window.__ex = built;
+    return '<div class="row">' + EXAMPLES.map(function (e) {
+      return '<button class="chip' + (e.id === ex.id ? " on" : "") + '" data-act="example" data-id="' + e.id + '">' + esc(L(e.title)) + "</button>";
+    }).join("") + "</div>" + qualityBanner(built.a) +
+      '<div class="plots">' + screen("exFV", "example flow") + screen("exVT", "example volume") + "</div>" +
+      metricsHTML(built.m, null);
+  }
+
+  function ensureSpot() {
+    if (spot) return;
+    var items = SPOTS.map(function (s) { return { answer: s.answer, trick: s.trick, spec: s.spec }; });
+    shuffle(items);
+    spot = { items: items, i: 0, score: 0, picked: null, done: false };
+    spot.items.forEach(function (it) {
+      var pool = ["ok", "hesitant", "cough", "early", "glottis", "leak", "submax"].filter(function (x) { return x !== it.answer; });
+      shuffle(pool);
+      it.opts = shuffle([it.answer].concat(pool.slice(0, 3)));
+    });
+  }
+  function spotHTML() {
+    ensureSpot();
+    if (spot.done) {
+      return block(t("roundDone"), "<p>" + esc(t("yourScore")) + " " + spot.score + " / " + spot.items.length + " · " + esc(t("best")) + " " + state.spotBest + "</p>" +
+        '<button class="ab" data-act="spotreset">' + esc(t("again")) + "</button>");
+    }
+    var it = spot.items[spot.i];
+    var built = traceOf(it.spec);
+    window.__spot = built;
+    var opts = it.opts.map(function (id) {
+      var cls = "opt";
+      if (spot.picked) cls += id === it.answer ? " right" : (id === spot.picked ? " wrong" : "");
+      return '<button class="' + cls + '" data-act="spotpick" data-id="' + id + '"' + (spot.picked ? " disabled" : "") + ">" + esc(L(FLAG[id])) + "</button>";
+    }).join("");
+    var why = "";
+    if (spot.picked) {
+      var good = spot.picked === it.answer;
+      var text = it.trick === "scoop"
+        ? L({ en: "The limb is scooped, so the physiology is obstruction, but the start, the first second, and the plateau are acceptable. Do not call a diseased curve a bad test.", ar: "الطرف مقعّر، فالفيزيولوجيا انسداد، لكن البداية والثانية الأولى والهضبة مقبولة. لا تسمِّ المنحنى المريض اختباراً رديئاً." })
+        : L({ en: "Look at the volume-time curve for the plateau and the start, and at the flow-volume loop for a notch, a flat stop, or a falling line (leak).", ar: "انظر إلى منحنى الحجم-الزمن للهضبة والبداية، وإلى حلقة الجريان-الحجم للثلمة أو التوقف المسطح أو الخط الهابط (تسريب)." });
+      why = '<div class="fb' + (good ? "" : " bad") + '"><b>' + esc(good ? t("correctN") : t("answer")) + ":</b> " + esc(L(FLAG[it.answer])) + "<div>" + esc(text) + "</div></div>";
+      if (spot.i < spot.items.length - 1 || true) {
+        why += '<button class="ab" data-act="spotnext">' + esc(spot.i < spot.items.length - 1 ? t("next") : t("check")) + "</button>";
+      }
+    }
+    return "<p>" + esc(t("spotIntro")) + "</p><p><b>" + esc(t("qOf")) + " " + (spot.i + 1) + " / " + spot.items.length + "</b> · " + spot.score + "</p>" +
+      '<div class="plots">' + screen("spotFV", "spot the error flow") + screen("spotVT", "spot the error volume") + "</div>" + opts + why;
+  }
+
+  function gradeHTML() {
+    var g = GRADES[gradeRun.i];
+    if (gradeRun.done) {
+      return block(t("roundDone"), "<p>" + gradeRun.score + " / " + GRADES.length + "</p><button class='ab' data-act='gradereset'>" + esc(t("again")) + "</button>");
+    }
+    var letters = ["A", "B", "C", "D", "E", "U", "F"];
+    var btns = letters.map(function (Ltr) {
+      var cls = "opt";
+      if (gradeRun.picked) cls += Ltr === g.answer ? " right" : (Ltr === gradeRun.picked ? " wrong" : "");
+      return '<button class="' + cls + '" data-act="gradepick" data-id="' + Ltr + '"' + (gradeRun.picked ? " disabled" : "") + ">" + Ltr + "</button>";
+    }).join("");
+    var why = "";
+    if (gradeRun.picked) {
+      why = '<div class="fb' + (gradeRun.picked === g.answer ? "" : " bad") + '">' + esc(t("answer")) + " " + g.answer + ". " +
+        esc(L({ en: "Count acceptable blows first, then the gap: ≤150 mL is A (if ≥3) or B (if 2). ≤200 is C. ≤250 is D. Wider than that, or a single acceptable blow, is E. Usable-only is U. Nothing usable is F.", ar: "عدّ المقبول أولاً ثم الفجوة: ≤١٥٠ مل هي A (إذا ≥٣) أو B (إذا ٢). ≤٢٠٠ هي C. ≤٢٥٠ هي D. أوسع من ذلك، أو نفخة مقبولة واحدة، هي E. الصالح فقط U. لا شيء صالح هو F." })) +
+        '</div><button class="ab" data-act="gradenext">' + esc(t("next")) + "</button>";
+    }
+    return "<p>" + esc(t("gradeIntro")) + "</p><p><b>" + (gradeRun.i + 1) + " / " + GRADES.length + "</b></p>" +
+      '<div class="panel"><div>' + esc(t("acc")) + ": <b>" + g.acc + "</b></div><div>" + esc(t("diff")) + ": <b>" + g.diff.toFixed(2) + " L</b></div><div>" + esc(t("usable")) + ": <b>" + g.usable + "</b></div></div>" +
+      btns + why;
+  }
+
+  function loopsHTML() {
+    var ids = [
+      { id: "normal", en: "Normal", ar: "طبيعي" },
+      { id: "obstruct", en: "Scooped", ar: "مقعّر" },
+      { id: "restrict", en: "Narrow tall", ar: "ضيق مرتفع" },
+      { id: "mixed", en: "Mixed", ar: "مختلط" },
+      { id: "fixed", en: "Fixed airway", ar: "طريق ثابت" },
+      { id: "extra", en: "Extrathoracic", ar: "خارج الصدر" },
+      { id: "intra", en: "Intrathoracic", ar: "داخل الصدر" },
+      { id: "poor", en: "Poor effort", ar: "جهد ضعيف" }
+    ];
+    return "<h1>" + esc(t("cLoops")) + "</h1><p>" + esc(t("loopLead")) + "</p>" +
+      '<div class="row">' + ids.map(function (it) {
+        return '<button class="chip' + (loop.id === it.id ? " on" : "") + '" data-act="loop" data-id="' + it.id + '">' + esc(L(it)) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="row"><label class="field">' + esc(t("severityL")) + ' <input id="sev" type="range" min="0" max="100" value="' + loop.sev + '" data-act="sev"></label>' +
+      '<label class="field">' + esc(t("age")) + ' <input id="lage" inputmode="numeric" value="' + loop.age + '" data-act="lage"></label>' +
+      '<label class="field">' + esc(t("height")) + ' <input id="lht" inputmode="numeric" value="' + loop.height + '" data-act="lht"></label></div>' +
+      '<div class="row"><button class="chip' + (loop.sex === "M" ? " on" : "") + '" data-act="lsex" data-id="M">' + esc(t("male")) + '</button>' +
+      '<button class="chip' + (loop.sex === "F" ? " on" : "") + '" data-act="lsex" data-id="F">' + esc(t("female")) + "</button></div>" +
+      '<div id="loopread"></div>' +
+      '<div class="plots">' + screen("lFV", "flow volume loop") + screen("lVT", "volume time") + "</div>" +
+      "<p>" + esc(t("predNote")) + "</p>";
+  }
+
+  function loopBuilt() {
+    var pred = P.predict({ age: loop.age, sex: loop.sex, height: loop.height });
+    var k = loop.sev / 100;
+    var tgt;
+    if (loop.id === "normal") tgt = { fvcFrac: 1, fev1Frac: 0.98 - 0.04 * k, shape: 0.82, peakFrac: 0.12, rise: 0.5 };
+    else if (loop.id === "obstruct") tgt = { fvcFrac: 1 - 0.1 * k, fev1Frac: 0.82 - 0.5 * k, shape: 1.3 + 1.8 * k, peakFrac: 0.1, rise: 0.5 };
+    else if (loop.id === "restrict") tgt = { fvcFrac: 0.85 - 0.4 * k, fev1Frac: 0.9 - 0.35 * k, shape: 0.65, peakFrac: 0.11, rise: 0.5 };
+    else if (loop.id === "mixed") tgt = { fvcFrac: 0.8 - 0.25 * k, fev1Frac: 0.6 - 0.28 * k, shape: 2.1, peakFrac: 0.09, rise: 0.5 };
+    else if (loop.id === "fixed") tgt = { absolute: true, fvcFrac: 0.95, pef: 3.4 - 1.6 * k, shape: 0.4, peakFrac: 0.06, rise: 0.45, expCap: 3.4 - 1.6 * k, inspCap: 3.0 - 1.4 * k, pif: 6 };
+    else if (loop.id === "extra") tgt = { fvcFrac: 1, fev1Frac: 0.95, shape: 0.85, peakFrac: 0.12, rise: 0.5, inspCap: 2.4 - 1.2 * k, pifFactor: 1.1 };
+    else if (loop.id === "intra") tgt = { absolute: true, fvcFrac: 0.95, pef: 8, shape: 0.45, peakFrac: 0.08, rise: 0.45, expCap: 3.6 - 1.8 * k, pif: 6 };
+    else tgt = { absolute: true, fvcFrac: 1, pef: 4.2 - 1.5 * k, shape: 0.85, peakFrac: 0.16, rise: 0.65, stopAt: 2.4 - 0.8 * k, submax: true };
+    var pre = realizeSpec(tgt, pred);
+    var predTrace = realizeSpec({ fvcFrac: 1, fev1Frac: 0.98, shape: 0.82, peakFrac: 0.12, rise: 0.48 }, pred);
+    var info = P.interpret({ age: loop.age, sex: loop.sex, height: loop.height }, pre.m);
+    return { pre: pre, predTrace: predTrace, info: info, pred: pred };
+  }
+
+  function interpretHTML() {
+    var items = [
+      { id: "algo", en: t("algo"), ar: t("algo") },
+      { id: "ruler", en: t("ruler"), ar: t("ruler") },
+      { id: "calc", en: t("calc"), ar: t("calc") },
+      { id: "cases", en: t("cases"), ar: t("cases") }
+    ];
+    return "<h1>" + esc(t("cRead")) + "</h1>" + chips(items, sub.interpret, "sub") + interpretBody();
+  }
+  function interpretBody() {
+    if (caseId && sub.interpret === "cases") return caseHTML();
+    if (sub.interpret === "algo") return algoHTML();
+    if (sub.interpret === "ruler") return rulerHTML();
+    if (sub.interpret === "calc") return calcHTML();
+    return caseListHTML();
+  }
+  function algoHTML() {
+    return "<p>" + esc(t("algoLead")) + "</p><ol class='steps'>" + [
+      { en: "If the blow is grade E, U, or F, or there is no plateau and a short blow, do not name a disease.", ar: "إذا كانت الدرجة E أو U أو F، أو لا هضبة مع نفخة قصيرة، فلا تسمِّ مرضاً." },
+      { en: "FEV1/FVC below the LLN (z < −1.645) is obstruction. GOLD's alternative is a fixed ratio below 0.70, which mis-files the young and the old.", ar: "FEV1/FVC تحت الحد الأدنى (z < −١٫٦٤٥) انسداد. بديل GOLD نسبة ثابتة تحت ٠٫٧٠، وهي تخطئ تصنيف الشباب والكبار." },
+      { en: "Severity uses the FEV1 z-score (ATS/ERS 2022): mild −1.65 to −2.5, moderate −2.5 to −4, severe below −4. GOLD grades percent predicted only after the ratio is below 0.70: 1 ≥80%, 2 is 50–79%, 3 is 30–49%, 4 is below 30%.", ar: "الشدة من درجة z لـ FEV1 (ATS/ERS ٢٠٢٢): خفيف −١٫٦٥ إلى −٢٫٥، متوسط −٢٫٥ إلى −٤، شديد تحت −٤. GOLD يدرّج النسبة المئوية فقط بعد نسبة تحت ٠٫٧٠: ١ ≥٨٠٪، ٢ من ٥٠ إلى ٧٩٪، ٣ من ٣٠ إلى ٤٩٪، ٤ تحت ٣٠٪." },
+      { en: "Obstruction plus a low FVC may be gas trapping or mixed disease. Order TLC before you write mixed.", ar: "الانسداد مع FVC منخفض قد يكون احتباساً أو مرضاً مختلطاً. اطلب TLC قبل أن تكتب مختلطاً." },
+      { en: "A preserved ratio with a low FVC or a low FEV1 is possible restriction or PRISm. TLC decides. DLCO if the story is interstitial, vascular, or still odd.", ar: "نسبة محفوظة مع FVC أو FEV1 منخفض تقييد محتمل أو PRISm. TLC يحسم. DLCO إذا كانت القصة نسيجية أو وعائية أو ما زالت غريبة." },
+      { en: "Bronchodilator: >10% of predicted (2022). Also know the older ≥12% and ≥200 mL rule, because reports still print it.", ar: "الموسّع: أكثر من ١٠٪ من المتوقع (٢٠٢٢). واعرف أيضاً قاعدة ≥١٢٪ و ≥٢٠٠ مل لأن التقارير ما زالت تطبعها." },
+      { en: "Read the loop. A box is fixed upper-airway obstruction. A flat inspiration is variable extrathoracic. A flat expiration is variable intrathoracic. A scoop is obstruction. A narrow tall loop is small volume.", ar: "اقرأ الحلقة. الصندوق انسداد علوي ثابت. شهيق مسطح انسداد خارج الصدر متغير. زفير مسطح انسداد داخل الصدر متغير. التقعّر انسداد. الحلقة الضيقة المرتفعة حجم صغير." }
+    ].map(function (s, i) { return "<li><span class='n'>" + (i + 1) + "</span><span>" + esc(L(s)) + "</span></li>"; }).join("") + "</ol>";
+  }
+
+  function rulerHTML() {
+    var pred = P.predict(ruler);
+    var lln = pred.ratio.lln;
+    var mean = pred.ratio.M;
+    function pos(v) { return Math.max(0, Math.min(100, (v - 0.5) / 0.45 * 100)); }
+    var note = lln > 0.70
+      ? L({ en: "LLN is above 0.70. A ratio between them is obstruction by ATS/ERS and 'normal' by GOLD.", ar: "الحد الأدنى أعلى من ٠٫٧٠. النسبة بينهما انسداد عند ATS/ERS و«طبيعية» عند GOLD." })
+      : L({ en: "LLN is below 0.70. A ratio between them is 'obstruction' by GOLD and normal by the LLN.", ar: "الحد الأدنى تحت ٠٫٧٠. النسبة بينهما «انسداد» عند GOLD وطبيعية بالحد الأدنى." });
+    return "<p>" + esc(t("rulerLead")) + "</p>" +
+      '<label class="field">' + esc(t("age")) + ' <input id="rage" type="range" min="20" max="88" value="' + ruler.age + '" data-act="rage"></label>' +
+      '<div class="row"><button class="chip' + (ruler.sex === "M" ? " on" : "") + '" data-act="rsex" data-id="M">' + esc(t("male")) + '</button><button class="chip' + (ruler.sex === "F" ? " on" : "") + '" data-act="rsex" data-id="F">' + esc(t("female")) + "</button></div>" +
+      '<div class="ruler" aria-hidden="true"><div class="mark" style="inset-inline-start:' + pos(0.7) + '%;color:#F4C977">0.70</div><div class="tick" style="inset-inline-start:' + pos(0.7) + '%;background:#F4C977"></div>' +
+      '<div class="mark" style="inset-inline-start:' + pos(lln) + '%;color:#8CDCC8;top:1.6rem">LLN</div><div class="tick" style="inset-inline-start:' + pos(lln) + '%;background:#8CDCC8"></div></div>' +
+      "<p><b>" + esc(t("age")) + " " + ruler.age + "</b> · " + (ruler.sex === "F" ? t("female") : t("male")) + " · " + ruler.height + " cm</p>" +
+      "<p>FEV1/FVC " + fmt(mean, 3) + " · LLN " + fmt(lln, 3) + "</p><div class='banner'>" + esc(note) + "</div><p>" + esc(t("predNote")) + "</p>";
+  }
+
+  function numInput(id, label, val) {
+    return '<label class="field">' + esc(label) + '<input id="' + id + '" inputmode="decimal" value="' + esc(val) + '" data-act="calc"></label>';
+  }
+  function calcHTML() {
+    var demo = { age: +calc.age, sex: calc.sex, height: +calc.height };
+    var pred = P.predict(demo);
+    var fev = parseFloat(calc.fev1), fvc = parseFloat(calc.fvc);
+    var warn = pred.outOfRange ? '<div class="banner">' + esc(t("outOfRange")) + "</div>" : "";
+    var bad = isFinite(fev) && isFinite(fvc) && fev > fvc + 0.05 ? '<div class="banner bad">' + esc(t("fev1gt")) + "</div>" : "";
+    var body = "";
+    if (isFinite(fev) && isFinite(fvc) && fvc > 0 && fev > 0 && fev <= fvc + 0.05) {
+      var pre = { fev1: fev, fvc: fvc, ratio: fev / fvc };
+      var post = null;
+      if (calc.pfev !== "" && calc.pfvc !== "") {
+        var pf = parseFloat(calc.pfev), pv = parseFloat(calc.pfvc);
+        if (isFinite(pf) && isFinite(pv) && pv > 0) post = { fev1: pf, fvc: pv, ratio: pf / pv };
+      }
+      var info = P.interpret(demo, pre, post);
+      body = readOut(info, pre) + bdHTML(info);
+    }
+    return "<p>" + esc(t("calcLead")) + "</p>" + warn +
+      '<div class="row">' + numInput("cage", t("age"), calc.age) + numInput("cht", t("height"), calc.height) + numInput("cfev", "FEV1", calc.fev1) + numInput("cfvc", "FVC", calc.fvc) + "</div>" +
+      '<div class="row"><button class="chip' + (calc.sex === "M" ? " on" : "") + '" data-act="csex" data-id="M">' + esc(t("male")) + '</button><button class="chip' + (calc.sex === "F" ? " on" : "") + '" data-act="csex" data-id="F">' + esc(t("female")) + "</button></div>" +
+      '<div class="row">' + numInput("cpfev", "Post FEV1", calc.pfev) + numInput("cpfvc", "Post FVC", calc.pfvc) + "</div>" +
+      bad + body + "<p>" + esc(t("predNote")) + "</p>";
+  }
+
+  function readOut(info) {
+    var pat = L(PAT[info.pattern] || PAT.normal);
+    var sev = L(SEV[info.severity] || SEV.unknown);
+    var gold = info.gold ? "GOLD " + info.gold : t("none");
+    return '<div class="banner"><b>' + esc(pat) + "</b><div>" + esc(t("severity")) + ": " + esc(sev) + "</div><div>" + esc(t("gold")) + ": " + esc(gold) + "</div></div>" +
+      '<div class="metrics">' +
+      metric("FEV1 z", fmt(info.zFev, 2), pct(info.pctFev) + " · LLN " + fmt(info.pred.fev1.lln, 2)) +
+      metric("FVC z", fmt(info.zFvc, 2), pct(info.pctFvc) + " · LLN " + fmt(info.pred.fvc.lln, 2)) +
+      metric("Ratio z", fmt(info.zRatio, 2), "LLN " + fmt(info.pred.ratio.lln, 2) + (info.obsGold ? " · <0.70" : " · ≥0.70")) +
+      metric("Pred FEV1", fmt(info.pred.fev1.M, 2), "FVC " + fmt(info.pred.fvc.M, 2)) +
+      "</div>";
+  }
+
+  function caseListHTML() {
+    var tags = ["all", "asthma", "bd", "copd", "restriction", "prism", "poor", "uao", "discordance", "normal", "mixed"];
+    var list = CASES.filter(function (c) { return caseFilter === "all" || c.tags.indexOf(caseFilter) >= 0; });
+    return '<div class="row">' + tags.map(function (tag) {
+      var label = tag === "all" ? t("all") : tag;
+      return '<button class="chip' + (caseFilter === tag ? " on" : "") + '" data-act="filter" data-id="' + tag + '">' + esc(label) + "</button>";
+    }).join("") + "</div>" +
+      list.map(function (c) {
+        var st = state.cases[c.id];
+        var mark = st ? " · " + st.correct + "/" + st.total : "";
+        return '<button class="cardbtn" data-act="case" data-id="' + c.id + '"><b>' + esc(L(c.title)) + mark + "</b><span>" + esc(c.person.name) + " · " + c.person.age + " · " + c.person.sex + " · " + c.person.height + " cm</span></button>";
+      }).join("");
+  }
+
+  function caseHTML() {
+    var c = CASES.filter(function (x) { return x.id === caseId; })[0];
+    if (!c) return caseListHTML();
+    var pack = packed(c);
+    var showPost = !!c.post && (casePhase === "post" || casePhase === "both");
+    var showPre = !c.post || casePhase === "pre" || casePhase === "both";
+    window.__case = { c: c, pack: pack, phase: casePhase };
+    var phaseBtns = c.post ? '<div class="row">' +
+      '<button class="chip' + (casePhase === "pre" ? " on" : "") + '" data-act="phase" data-id="pre">' + esc(t("pre")) + "</button>" +
+      '<button class="chip' + (casePhase === "post" ? " on" : "") + '" data-act="phase" data-id="post">' + esc(t("post")) + "</button>" +
+      '<button class="chip' + (casePhase === "both" ? " on" : "") + '" data-act="phase" data-id="both">' + esc(t("both")) + "</button></div>" : "";
+    var active = (casePhase === "post" && pack.post) ? pack.post : pack.pre;
+    var infoFor = P.interpret(c.person, active.m, pack.post && pack.post.m);
+    var qs = c.questions.map(function (q, i) { return questionBlock(c.id, q, i); }).join("");
+    return '<button class="ab ghost" data-act="closecase">' + esc(t("back")) + "</button>" +
+      "<h2>" + esc(L(c.title)) + "</h2><p>" + esc(L(c.story)) + "</p>" +
+      "<p><span class='tag'>" + esc(c.person.name) + " · " + c.person.age + " " + (c.person.sex === "F" ? t("female") : t("male")) + " · " + c.person.height + " cm · " + esc(c.person.eth) + "</span></p>" +
+      "<p>" + esc(t("ethNote")) + "</p>" +
+      qualityBanner(active.a) +
+      '<div class="banner"><b>' + esc(L(PAT[pack.pre.a.fvcAcceptable ? pack.info.pattern : "poor-quality"])) + "</b><div>" + esc(t("severity")) + ": " + esc(L(SEV[pack.info.severity])) +
+      (pack.info.gold ? " · GOLD " + pack.info.gold : "") + "</div></div>" +
+      phaseBtns +
+      '<div class="plots">' + screen("cFV", "case flow volume") + screen("cVT", "case volume time") + "</div>" +
+      metricsHTML(active.m, infoFor) + bdHTML(pack.info) + qs;
+  }
+
+  function questionBlock(id, q, i) {
+    var key = id + ":" + i;
+    var picked = picks[key];
+    var opts = q.options.map(function (op, j) {
+      var cls = "opt";
+      if (picked != null) cls += j === q.correct ? " right" : (j === picked ? " wrong" : "");
+      return '<button class="' + cls + '" data-act="pick" data-case="' + id + '" data-qi="' + i + '" data-j="' + j + '"' + (picked != null ? " disabled" : "") + ">" + esc(L(op)) + "</button>";
+    }).join("");
+    var why = "";
+    if (picked != null) {
+      var c = CASES.filter(function (x) { return x.id === id; })[0];
+      why = '<div class="fb' + (picked === q.correct ? "" : " bad") + '"><b>' + esc(t("why")) + "</b><div>" + esc(L(q.why)) + "</div><div>" + esc(factLine(packed(c))) + "</div></div>";
+    }
+    return '<section class="panel"><h3>' + esc(t("qOf")) + " " + (i + 1) + "</h3><p><b>" + esc(L(q.q)) + "</b></p>" + opts + why + "</section>";
+  }
+
+  function factLine(pack) {
+    var m = pack.pre.m, info = pack.info;
+    var base = "FEV1 " + fmt(m.fev1, 2) + " L (" + Math.round(info.pctFev) + "%, z " + fmt(info.zFev, 2) + "). FVC " + fmt(m.fvc, 2) + " L (z " + fmt(info.zFvc, 2) + "). Ratio " + fmt(m.ratio, 2) + " vs LLN " + fmt(info.pred.ratio.lln, 2) + ".";
+    if (!info.bd) return base;
+    var b = info.bd;
+    return base + " ΔFEV1 " + Math.round(b.dFev * 1000) + " mL, " + b.pctPredFev.toFixed(0) + "% predicted, " + b.pctBaseFev.toFixed(0) + "% baseline. 2022 " + (b.atser2022 ? "yes" : "no") + ". 12% & 200 mL " + (b.old2005 ? "yes" : "no") + ".";
+  }
+
+  function quizHTML() {
+    if (!quizRun) {
+      return "<h1>" + esc(t("cQuiz")) + "</h1><p>" + esc(t("cQuizS")) + "</p><p>" + esc(t("best")) + " " + state.quizBest + "% · " + state.quizN + "</p>" +
+        '<button class="ab" data-act="quizstart">' + esc(t("start")) + "</button>";
+    }
+    if (quizRun.done) {
+      var pc = Math.round(100 * quizRun.score / QUIZ.length);
+      return block(t("roundDone"), "<p>" + quizRun.score + " / " + QUIZ.length + " (" + pc + "%)</p><p>" + esc(t("best")) + " " + state.quizBest + "%</p><button class='ab' data-act='quizstart'>" + esc(t("again")) + "</button>");
+    }
+    var q = QUIZ[quizRun.order[quizRun.i]];
+    var opts = q.options.map(function (op, j) {
+      var cls = "opt";
+      if (quizRun.picked != null) cls += j === q.correct ? " right" : (j === quizRun.picked ? " wrong" : "");
+      return '<button class="' + cls + '" data-act="quizpick" data-j="' + j + '"' + (quizRun.picked != null ? " disabled" : "") + ">" + esc(L(op)) + "</button>";
+    }).join("");
+    var why = quizRun.picked == null ? "" : '<div class="fb' + (quizRun.picked === q.correct ? "" : " bad") + '">' + esc(L(q.why)) + '</div><button class="ab" data-act="quiznext">' + esc(t("next")) + "</button>";
+    return "<p><b>" + (quizRun.i + 1) + " / " + QUIZ.length + "</b> · " + quizRun.score + "</p><h2>" + esc(L(q.q)) + "</h2>" + opts + why;
+  }
+
+  function creditsHTML() {
+    var rows = SOURCES.map(function (s) {
+      return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.lic) + "</td><td>" + esc(s.commercial) + "</td><td>" + esc(s.used) + "</td></tr>";
+    }).join("");
+    return "<h1>" + esc(t("credits")) + "</h1><h2>" + esc(t("sources")) + "</h2>" +
+      '<div style="overflow-x:auto"><table class="kvs src"><thead><tr><th>Source</th><th>Licence</th><th>Commercial use</th><th>In this app</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      "<h2>" + esc(t("refs")) + "</h2><ul class='clean'>" + [
+        "Graham BL, Steenbruggen I, Miller MR, et al. Standardization of Spirometry 2019 Update. Am J Respir Crit Care Med. 2019;200:e70–e88.",
+        "Stanojevic S, Kaminsky DA, Miller MR, et al. ERS/ATS technical standard on interpretive strategies for routine lung function tests. Eur Respir J. 2022;60:2101499.",
+        "Quanjer PH, Stanojevic S, Cole TJ, et al. Multi-ethnic reference values for spirometry for the 3–95-yr age range: the global lung function 2012 equations. Eur Respir J. 2012;40:1324–1343. Cited, not embedded (CC BY-NC).",
+        "Bowerman C, Bhakta NR, Brazzale D, et al. A race-neutral approach to the interpretation of lung function measurements. Am J Respir Crit Care Med. 2023;207:768–774.",
+        "Global Initiative for Chronic Obstructive Lung Disease. Global strategy for the diagnosis, management, and prevention of COPD. GOLD 2025 report (see also the 2024 report): fixed ratio and grades 1–4.",
+        "Global Initiative for Asthma. Global strategy for asthma management and prevention (GINA). Bronchodilator response supports the diagnosis; it is not the whole diagnosis."
+      ].map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
+      "<h2>v1 limits</h2><ul class='clean'>" + lis([
+        { en: "Adult teaching model only. No paediatric splines, no ethnicity term, no official GLI numbers.", ar: "نموذج تعليمي للبالغين فقط. بلا منحنيات أطفال، وبلا حد عرق، وبلا أرقام GLI الرسمية." },
+        { en: "The microphone drill is an incentive, not a spirometer.", ar: "تمرين الميكروفون حافز لا جهاز قياس تنفس." },
+        { en: "Speech uses the device voice, if one exists. file:// usually has no microphone.", ar: "النطق يستخدم صوت الجهاز إن وُجد. file:// عادة بلا ميكروفون." }
+      ]) + "</ul>";
+  }
+
+  function viewHTML() {
+    if (view === "home") return homeHTML();
+    if (view === "perform") return performHTML();
+    if (view === "quality") return qualityHTML();
+    if (view === "loops") return loopsHTML();
+    if (view === "interpret") return interpretHTML();
+    if (view === "quiz") return quizHTML();
+    return creditsHTML();
+  }
+
+  var navKey = "";
+  function paint() {
+    var key = [view, sub[view] || "", caseId || "", casePhase, spot ? spot.i + ":" + (spot.done ? 1 : 0) : "", quizRun ? quizRun.i : ""].join("/");
+    var jump = key !== navKey;
+    navKey = key;
+    applyChrome();
+    document.getElementById("top").innerHTML = headerHTML();
+    document.getElementById("main").innerHTML = viewHTML();
+    document.getElementById("foot").innerHTML = footHTML();
+    if (jump) window.scrollTo(0, 0);
+    drawNow();
+  }
+
+  function drawNow() {
+    if (view === "quality" && sub.quality === "examples" && window.__ex) {
+      drawFV(document.getElementById("exFV"), [{ tr: window.__ex.tr, color: "#8CDCC8" }]);
+      drawVT(document.getElementById("exVT"), [{ tr: window.__ex.tr, color: "#8CDCC8" }]);
+    }
+    if (view === "quality" && sub.quality === "spot" && window.__spot) {
+      drawFV(document.getElementById("spotFV"), [{ tr: window.__spot.tr, color: "#8CDCC8" }]);
+      drawVT(document.getElementById("spotVT"), [{ tr: window.__spot.tr, color: "#8CDCC8" }]);
+    }
+    if (view === "loops") {
+      var b = loopBuilt();
+      var read = document.getElementById("loopread");
+      if (read) read.innerHTML = qualityBanner(b.pre.a) + metricsHTML(b.pre.m, b.info);
+      drawFV(document.getElementById("lFV"), [
+        { tr: b.predTrace.tr, color: "#F4C977", dash: true, width: 1.6 },
+        { tr: b.pre.tr, color: "#8CDCC8" }
+      ]);
+      drawVT(document.getElementById("lVT"), [
+        { tr: b.predTrace.tr, color: "#F4C977", dash: true, width: 1.6 },
+        { tr: b.pre.tr, color: "#8CDCC8" }
+      ]);
+    }
+    if (view === "interpret" && caseId && sub.interpret === "cases" && window.__case) {
+      var pack = window.__case.pack;
+      var phase = window.__case.phase;
+      var layers = [{ tr: realizeSpec({ fvcFrac: 1, fev1Frac: 0.98, shape: 0.82, peakFrac: 0.12, rise: 0.48 }, pack.pred).tr, color: "#F4C977", dash: true, width: 1.5 }];
+      if (!pack.post || phase === "pre" || phase === "both") layers.push({ tr: pack.pre.tr, color: phase === "both" ? "#FF8E7E" : "#8CDCC8" });
+      if (pack.post && (phase === "post" || phase === "both")) layers.push({ tr: pack.post.tr, color: "#8CDCC8" });
+      drawFV(document.getElementById("cFV"), layers);
+      drawVT(document.getElementById("cVT"), layers);
+    }
+    if (view === "perform" && sub.perform === "blow") drawGameFrame(false);
+  }
+
+  function ensureGame() {
+    if (game.built && game.modeBuilt === game.mode) return;
+    var person = { age: 32, sex: "M", height: 175 };
+    var pred = P.predict(person);
+    var tgt;
+    if (game.mode === "hesitant") tgt = { fvcFrac: 1, fev1Frac: 0.9, shape: 0.9, peakFrac: 0.24, rise: 3.2 };
+    else if (game.mode === "weak") tgt = { absolute: true, fvcFrac: 1, pef: 3.3, shape: 0.9, peakFrac: 0.14, rise: 0.55, submax: true };
+    else if (game.mode === "cough") tgt = { fvcFrac: 1, fev1Frac: 0.9, shape: 0.9, peakFrac: 0.12, rise: 0.5, cough: { t: 0.45, w: 0.08 } };
+    else tgt = { fvcFrac: 1, fev1Frac: 0.97, shape: 0.84, peakFrac: 0.12, rise: 0.48 };
+    game.person = person;
+    game.built = realizeSpec(tgt, pred);
+    game.modeBuilt = game.mode;
+    game.pred = pred;
+  }
+
+  function drawGameFrame() {
+    ensureGame();
+    var partial = P.truncate(game.built.tr, Math.max(0, game.curveT));
+    var predTr = realizeSpec({ fvcFrac: 1, fev1Frac: 0.98, shape: 0.82, peakFrac: 0.12, rise: 0.48 }, game.pred);
+    drawFV(document.getElementById("gFV"), [
+      { tr: predTr.tr, color: "#F4C977", dash: true, width: 1.5 },
+      { tr: partial, color: "#8CDCC8" }
+    ]);
+    drawVT(document.getElementById("gVT"), [
+      { tr: predTr.tr, color: "#F4C977", dash: true, width: 1.5 },
+      { tr: partial, color: "#8CDCC8" }
+    ]);
+    var m = P.measure(partial);
+    var hud = document.getElementById("hud");
+    if (hud) hud.textContent = game.sustain.toFixed(1) + " s  ·  " + m.fvc.toFixed(2) + " L  ·  PEF " + m.pef.toFixed(1);
+    var frac = game.built.m.fvc > 0 ? m.fvc / game.built.m.fvc : 0;
+    var candles = document.querySelectorAll("#candles .candle");
+    for (var i = 0; i < candles.length; i++) candles[i].classList.toggle("out", frac > (i + 0.15) / candles.length || (game.sustain > 0.4 && frac > i / candles.length));
+  }
+
+  function micLevel() {
+    if (!game.mic) return 0;
+    var an = game.mic.an, buf = game.mic.buf;
+    an.getByteTimeDomainData(buf);
+    var s = 0;
+    for (var i = 0; i < buf.length; i++) {
+      var v = (buf[i] - 128) / 128;
+      s += v * v;
+    }
+    return Math.sqrt(s / buf.length);
+  }
+
+  function frame(now) {
+    if (!game.running) return;
+    var dt = Math.min(0.05, (now - game.last) / 1000 || 0);
+    game.last = now;
+    var effort = 0;
+    if (game.usingMic) effort = micLevel();
+    else if (game.holding) effort = 0.75;
+    if (effort > 0.08) {
+      game.sustain += dt;
+      game.curveT += dt * (0.8 + Math.min(effort, 0.6) * 2);
+    }
+    if (view === "perform" && sub.perform === "blow") drawGameFrame();
+    game.raf = requestAnimationFrame(frame);
+  }
+
+  function startLoop() {
+    if (game.running) return;
+    game.running = true;
+    game.last = performance.now();
+    game.raf = requestAnimationFrame(frame);
+  }
+  function finishBlow() {
+    game.running = false;
+    game.holding = false;
+    if (game.raf) cancelAnimationFrame(game.raf);
+    ensureGame();
+    var partial = P.truncate(game.built.tr, Math.max(0.05, game.curveT));
+    var m = P.measure(partial);
+    var a = P.assess(partial);
+    var full = game.sustain >= 6 && m.fvc > game.built.m.fvc * 0.85;
+    var score = Math.round(Math.min(100, game.sustain * 12 + (m.plateau ? 20 : 0) + Math.min(20, m.pef * 3)));
+    state.blows += 1;
+    if (score > state.blowBest) state.blowBest = score;
+    save();
+    var msg = L(full
+      ? { en: "Full drill. You held 6 seconds and the simulated lungs emptied. On a real test, still watch for a plateau.", ar: "تمرين كامل. ثبتّ ست ثوانٍ وأفرغت الرئة المحاكاة. في الاختبار الحقيقي راقب الهضبة أيضاً." }
+      : (m.plateau
+        ? { en: "The simulated blow reached a plateau, which can be an acceptable end, but the coaching clock wants 6 seconds so you do not cut off a slow patient.", ar: "النفخة المحاكاة وصلت إلى هضبة، وقد تكون نهاية مقبولة، لكن ساعة التدريب تريد ٦ ثوانٍ حتى لا تقطع مريضاً بطيئاً." }
+        : { en: "Stopped early. Volume was still rising — that is not a usable FVC. Blow again and hold.", ar: "توقفت باكراً. الحجم كان ما زال يرتفع — هذا ليس FVC صالحاً. انفخ مرة أخرى واستمر." }));
+    game.result = '<div class="banner ' + (full ? "ok" : "") + '">' + esc(msg) + "</div>" + qualityBanner(a) +
+      "<p>" + esc(t("yourScore")) + " " + score + " · " + esc(t("best")) + " " + state.blowBest + "</p>";
+    paint();
+  }
+
+  function resetBlow() {
+    game.running = false;
+    game.holding = false;
+    game.curveT = 0;
+    game.sustain = 0;
+    game.result = null;
+    if (game.raf) cancelAnimationFrame(game.raf);
+    paint();
+  }
+
+  function speak(text, lang) {
+    voiceNote = "";
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      voiceNote = t("noVoice");
+      return false;
+    }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "ar" ? "ar-SA" : "en-US";
+    var voices = speechSynthesis.getVoices() || [];
+    var want = null;
+    for (var i = 0; i < voices.length; i++) {
+      if (lang === "ar" && /ar/i.test(voices[i].lang)) want = voices[i];
+      if (lang !== "ar" && /^en/i.test(voices[i].lang) && !want) want = voices[i];
+    }
+    if (lang === "ar" && !want) voiceNote = t("noArVoice");
+    if (!voices.length) voiceNote = t("noVoice");
+    if (want) u.voice = want;
+    try {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {
+      voiceNote = t("noVoice");
+      return false;
+    }
+    return true;
+  }
+
+  async function toggleMic() {
+    if (game.usingMic) {
+      finishBlow();
+      stopMic();
+      return;
+    }
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      game.micMsg = t("micBanner");
+      paint();
+      return;
+    }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      var ctx = new Ctx();
+      if (ctx.resume) await ctx.resume();
+      var src = ctx.createMediaStreamSource(stream);
+      var an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      src.connect(an);
+      game.mic = { ctx: ctx, an: an, stream: stream, buf: new Uint8Array(an.fftSize) };
+      game.usingMic = true;
+      game.micMsg = t("micOn");
+      resetNumbersOnly();
+      paint();
+      startLoop();
+    } catch (e) {
+      game.micMsg = t("micFail");
+      game.usingMic = false;
+      paint();
+    }
+  }
+  function stopMic() {
+    game.usingMic = false;
+    if (game.mic) {
+      try { game.mic.stream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {}
+      try { game.mic.ctx.close(); } catch (e2) {}
+    }
+    game.mic = null;
+  }
+  function resetNumbersOnly() {
+    game.curveT = 0;
+    game.sustain = 0;
+    game.result = null;
+  }
+
+  function go(v, s) {
+    view = v || "home";
+    if (s) {
+      if (v === "perform" || v === "quality" || v === "interpret") sub[v] = s;
+    }
+    if (v !== "interpret") caseId = null;
+    paint();
+  }
+
+  function onClick(e) {
+    var el = e.target.closest("[data-act]");
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+    if (act === "go") { go(el.getAttribute("data-view"), el.getAttribute("data-sub")); return; }
+    if (act === "lang") { state.lang = state.lang === "ar" ? "en" : "ar"; save(); paint(); return; }
+    if (act === "large") { state.large = !state.large; save(); paint(); return; }
+    if (act === "sub") { sub[view] = el.getAttribute("data-id"); paint(); return; }
+    if (act === "phrase") {
+      phraseI = (phraseI + parseInt(el.getAttribute("data-dir"), 10) + PHRASES.length) % PHRASES.length;
+      paint(); return;
+    }
+    if (act === "speak") { speak(L(PHRASES[phraseI]), state.lang); paint(); return; }
+    if (act === "speakall") {
+      speak(PHRASES.map(function (p) { return L(p); }).join(". "), state.lang);
+      paint(); return;
+    }
+    if (act === "gmode") { game.mode = el.getAttribute("data-id"); game.built = null; resetBlow(); return; }
+    if (act === "mic") { toggleMic(); return; }
+    if (act === "resetblow") { resetBlow(); return; }
+    if (act === "example") { state.example = el.getAttribute("data-id"); paint(); return; }
+    if (act === "spotpick") {
+      if (!spot || spot.picked) return;
+      spot.picked = el.getAttribute("data-id");
+      if (spot.picked === spot.items[spot.i].answer) spot.score++;
+      paint(); return;
+    }
+    if (act === "spotnext") {
+      if (spot.i < spot.items.length - 1) { spot.i++; spot.picked = null; }
+      else {
+        spot.done = true;
+        state.spotLast = spot.score;
+        if (spot.score > state.spotBest) state.spotBest = spot.score;
+        save();
+      }
+      paint(); return;
+    }
+    if (act === "spotreset") { spot = null; paint(); return; }
+    if (act === "gradepick") {
+      if (gradeRun.picked) return;
+      gradeRun.picked = el.getAttribute("data-id");
+      if (gradeRun.picked === GRADES[gradeRun.i].answer) gradeRun.score++;
+      paint(); return;
+    }
+    if (act === "gradenext") {
+      if (gradeRun.i < GRADES.length - 1) { gradeRun.i++; gradeRun.picked = null; }
+      else gradeRun.done = true;
+      paint(); return;
+    }
+    if (act === "gradereset") { gradeRun = { i: 0, score: 0, picked: null, done: false }; paint(); return; }
+    if (act === "loop") { loop.id = el.getAttribute("data-id"); paint(); return; }
+    if (act === "lsex") { loop.sex = el.getAttribute("data-id"); paint(); return; }
+    if (act === "filter") { caseFilter = el.getAttribute("data-id"); caseId = null; paint(); return; }
+    if (act === "case") { caseId = el.getAttribute("data-id"); casePhase = "pre"; paint(); return; }
+    if (act === "closecase") { caseId = null; paint(); return; }
+    if (act === "phase") { casePhase = el.getAttribute("data-id"); paint(); return; }
+    if (act === "pick") {
+      var cid = el.getAttribute("data-case");
+      var qi = el.getAttribute("data-qi");
+      var key = cid + ":" + qi;
+      if (picks[key] != null) return;
+      picks[key] = parseInt(el.getAttribute("data-j"), 10);
+      var c = CASES.filter(function (x) { return x.id === cid; })[0];
+      var all = c.questions.every(function (q, i) { return picks[c.id + ":" + i] != null; });
+      if (all) {
+        var correct = c.questions.filter(function (q, i) { return picks[c.id + ":" + i] === q.correct; }).length;
+        state.cases[c.id] = { correct: correct, total: c.questions.length };
+        save();
+      }
+      paint(); return;
+    }
+    if (act === "csex") { calc.sex = el.getAttribute("data-id"); paint(); return; }
+    if (act === "rsex") { ruler.sex = el.getAttribute("data-id"); paint(); return; }
+    if (act === "quizstart") {
+      quizRun = { order: shuffle(QUIZ.map(function (_, i) { return i; })), i: 0, score: 0, picked: null, done: false };
+      paint(); return;
+    }
+    if (act === "quizpick") {
+      if (!quizRun || quizRun.picked != null) return;
+      quizRun.picked = parseInt(el.getAttribute("data-j"), 10);
+      var qq = QUIZ[quizRun.order[quizRun.i]];
+      if (quizRun.picked === qq.correct) quizRun.score++;
+      paint(); return;
+    }
+    if (act === "quiznext") {
+      if (quizRun.i < QUIZ.length - 1) { quizRun.i++; quizRun.picked = null; }
+      else {
+        quizRun.done = true;
+        var pc = Math.round(100 * quizRun.score / QUIZ.length);
+        state.quizLast = pc;
+        state.quizN += 1;
+        if (pc > state.quizBest) state.quizBest = pc;
+        save();
+      }
+      paint(); return;
+    }
+  }
+
+  function onInput(e) {
+    var el = e.target;
+    var act = el.getAttribute && el.getAttribute("data-act");
+    if (act === "sev") { loop.sev = +el.value; drawNow(); var read = document.getElementById("loopread"); if (read) { var b = loopBuilt(); read.innerHTML = qualityBanner(b.pre.a) + metricsHTML(b.pre.m, b.info); } return; }
+    if (act === "lage" || act === "lht") {
+      if (act === "lage") loop.age = +el.value || loop.age;
+      else loop.height = +el.value || loop.height;
+      var read = document.getElementById("loopread");
+      if (read) { var b2 = loopBuilt(); read.innerHTML = qualityBanner(b2.pre.a) + metricsHTML(b2.pre.m, b2.info); }
+      drawNow();
+      return;
+    }
+    if (act === "rage") {
+      ruler.age = +el.value;
+      if (e.type === "change") paint();
+      return;
+    }
+    if (act === "calc") {
+      var map = { cage: "age", cht: "height", cfev: "fev1", cfvc: "fvc", cpfev: "pfev", cpfvc: "pfvc" };
+      var k = map[el.id];
+      if (!k) return;
+      var pos = el.selectionStart;
+      calc[k] = el.value;
+      paint();
+      var again = document.getElementById(el.id);
+      if (again) {
+        again.focus();
+        try { again.setSelectionRange(pos, pos); } catch (err) {}
+      }
+    }
+  }
+
+  document.body.addEventListener("click", onClick);
+  document.body.addEventListener("input", onInput);
+  document.body.addEventListener("change", onInput);
+  document.body.addEventListener("pointerdown", function (e) {
+    var el = e.target.closest("[data-hold]");
+    if (!el) return;
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    if (game.result) resetNumbersOnly();
+    game.holding = true;
+    el.classList.add("hot");
+    el.textContent = t("holding");
+    startLoop();
+  });
+  function release(e) {
+    if (!game.holding) return;
+    game.holding = false;
+    if (!game.usingMic) finishBlow();
+  }
+  document.body.addEventListener("pointerup", release);
+  document.body.addEventListener("pointercancel", release);
+
+  window.addEventListener("resize", function () { drawNow(); });
+
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    var man = document.createElement("link");
+    man.rel = "manifest";
+    man.href = "manifest.webmanifest";
+    document.head.appendChild(man);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  paint();
+})();
+
+</script>
+</body>
+</html>
