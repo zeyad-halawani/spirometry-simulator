@@ -1,6 +1,8 @@
-# Spirometry Simulator
+# Spirometry Simulator (v2)
 
 Offline teaching tool for family medicine residents (National Guard Hospital, Medina). It is a **simulation**. It is not a spirometer and not for clinical decisions.
+
+v2 adds a clinic session: 3 L syringe check, BTPS, mouthpiece and filter, up to eight coached trials, a printout (trial table, best values, grades, BEV, FET, time to PEF), and next-step decisions that follow SINA 2024, GOLD, and ATS/ERS. Quiet breathing on the setup screen uses the MIT-licensed rslab tidal model (see Credits).
 
 Open `index.html`. The page is one file: CSS and JavaScript are inside it. It does not need the internet, a build step, or an account.
 

@@ -1,6 +1,6 @@
 /* Optional cache when the folder is served over http(s).
    The page never registers this worker from file://. */
-var CACHE = "spiro-edu-v1";
+var CACHE = "spiro-edu-v2";
 var FILES = ["./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) {
